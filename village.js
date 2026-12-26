@@ -7,7 +7,16 @@ const num=q=>q.toFixed(2), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const crisis=.55,critical=.85;
 let people,near,target,paused,clock,infections,log,keys={},pair,spoken,won,prior;
 let council,topic,sequence,tension,quietUntil,shocks;
-const perception=[.50,.15,.85,.35,.65,.25,.75,.45];
+const perception=[.50,.10,.90,.35,.65,.20,.80,.45];
+const shared=(a,b)=>(a.t+b.t)/2;
+const reports={truth:'אמת',half:'אמת חלקית',lie:'שקר'};
+const direct={truth:.10,half:-.025,lie:-.175};
+const transfer={truth:.10,half:-.025,lie:-.2125};
+const echo={truth:.025,half:-.00625,lie:-.05};
+let sharedView=false;
+function remember(a,kind,stamp){
+ a.kind=kind;a.stamp=stamp;a.carrier=kind==='lie'
+}
 const speed=a=>1.32-.8*a.p;
 const lerp=(x,y,k)=>x+(y-x)*Math.min(1,k);
 const othersOf=a=>people.filter(b=>a!==b);
@@ -17,7 +26,7 @@ function relation(a,b){
 }
 const tau=(a,b)=>relation(a,b).t;
 function note(t){log.unshift(t);log.length=Math.min(log.length,5)}
-function adjust(a,message,strength=.5){
+function adjust(a,message,strength=.25){
  a.message=message;
  for(const e of a.edges)if(e)e.d=lerp(e.d,drValues[message],strength*Math.min(1,speed(a)));
 }
@@ -45,7 +54,7 @@ function start(){
  $('field').classList.toggle('assembly',false);$('actors').replaceChildren();
  people=starts.map(([x,y],i)=>{
   const node=document.createElement('button');node.className='actor';node.innerHTML=avatar(i);node.setAttribute('aria-label',names[i]);node.onclick=e=>{e.stopPropagation();if(i)follow(i)};
-  $('actors').append(node);return {i,x,y,node,p:perception[i],edges:names.map((_,j)=>i===j?null:{q:.6,d:.5}),armed:false,version:0,carrier:false,goal:null,lock:false,cool:0}
+  $('actors').append(node);return {i,x,y,node,p:perception[i],edges:names.map((_,j)=>i===j?null:{q:.6,d:.5}),armed:false,version:0,stamp:0,kind:null,carrier:false,goal:null,lock:false,cool:0}
  });
  $('report').textContent='';update();
 }
@@ -89,28 +98,31 @@ function dialogue(){
 function perceptionTables(){
  const host=$('profiles');
  if(!host.childElementCount){
-  host.innerHTML=people.map(a=>'<details id="profile'+a.i+'" class="profile"><summary>'+names[a.i]+' · תפיסה '+num(a.p)+'<b id="load'+a.i+'"></b></summary><table><caption>איך '+names[a.i]+' רואה את האחרים</caption><thead><tr><th>כלפי</th><th>תפיסה של האחר</th><th>QI</th><th>DR</th><th>מתח</th><th>מתח חזרה</th></tr></thead><tbody id="view'+a.i+'"></tbody></table></details>').join('')
+  host.innerHTML=people.map(a=>'<details id="profile'+a.i+'" class="profile"><summary>'+names[a.i]+' · תפיסה '+num(a.p)+'<b id="load'+a.i+'"></b></summary><table><caption>איך '+names[a.i]+' רואה את האחרים</caption><thead><tr><th>כלפי</th><th>תפיסה של האחר</th><th>QI</th><th>DR</th><th>מתח</th><th>חזרה</th><th>משותף</th></tr></thead><tbody id="view'+a.i+'"></tbody></table></details>').join('')
  }
  for(const a of people){
-  $('load'+a.i).textContent='מתח '+num(a.t)+(a.armed?' · קריסה':'');
+  $('load'+a.i).textContent='פנימי '+num(a.t)+(a.armed?' · קריסה':'');
   $('view'+a.i).innerHTML=othersOf(a).map(b=>{
    const {q,d,t}=relation(a,b);
    const cell=v=>'<td style="background:hsl('+Math.round(142-139*v)+' 80% 80%)">'+num(v)+'</td>';
-   return '<tr><th>'+names[b.i]+'</th><td>'+num(b.p)+'</td><td><bdi>'+num(q)+'</bdi></td><td>'+num(d)+'</td>'+cell(t)+cell(tau(b,a))+'</tr>'
+   return '<tr><th>'+names[b.i]+'</th><td>'+num(b.p)+'</td><td><bdi>'+num(q)+'</bdi></td><td>'+num(d)+'</td>'+cell(t)+cell(tau(b,a))+cell(shared(a,b))+'</tr>'
   }).join('')
  }
 }
 function update(){
  measure();
+ $('directional').setAttribute('aria-pressed',!sharedView);
+ $('shared').setAttribute('aria-pressed',sharedView);
+ $('legend').textContent=sharedView?'ממוצע המתח הפנימי של השניים · באלכסון המתח האישי':'מהשורה כלפי העמודה · לחצו להשוואה';
  $('matrix').innerHTML='<tr><th>τ</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+people.map((a,i)=>'<tr><th>'+names[i]+'</th>'+people.map((b,j)=>{
- if(i===j)return '<td>·</td>';
- const v=tau(a,b);
+ if(i===j)return sharedView?'<td class="self">'+num(a.t)+'</td>':'<td>·</td>';
+ const v=sharedView?shared(a,b):tau(a,b);
  return '<td style="background:hsl('+Math.round(142-139*v)+' 80% 74%)"><button aria-label="'+names[i]+' עם '+names[j]+' '+num(v)+'" data-link="'+i+','+j+'">'+(num(v)==='1.00'?'1':num(v).slice(1))+'</button></td>'
  }).join('')+'</tr>').join('');
 
  const ill=people.filter(a=>a.carrier).length;
- $('members').innerHTML='<tr><th>שם</th><th title="Perception">תפיסה</th><th>QI</th><th>DR</th><th>מצב</th><th>מתח</th></tr>'+people.map((a,i)=>{
-  const state=[a.armed?'קריסה':'',a.carrier?'שקר':'',a.version?(a.message==='apart'||a.message==='blameD'?'פיצול':'יחד'):''].filter(Boolean).join(' · ')||'רגיל';
+ $('members').innerHTML='<tr><th>שם</th><th title="Perception">תפיסה</th><th>QI</th><th>DR</th><th>מסר ומצב</th><th>פנימי</th></tr>'+people.map((a,i)=>{
+  const state=[a.armed?'קריסה':'',reports[a.kind]||'',a.version?(a.message==='apart'||a.message==='blameD'?'פיצול':'יחד'):''].filter(Boolean).join(' · ')||'רגיל';
   return '<tr><td>'+(i?'<button data-person="'+i+'">'+names[i]+'</button>':'אני')+'</td><td><button data-profile="'+i+'" aria-label="טבלת התפיסה של '+names[i]+'">'+num(a.p)+'</button></td><td><bdi>'+num(a.q)+'</bdi></td><td>'+num(a.d)+'</td><td class="'+(a.carrier||a.armed?'hot':'cool')+'">'+state+'</td><td>'+num(a.t)+'</td></tr>'
  }).join('');
  $('arms').textContent='קריסה · '+people.filter(a=>a.armed).length+'/8   |   מפגשים עם חנית · '+shocks;
@@ -133,11 +145,13 @@ function update(){
 function showPair(){
  if(!pair){$('pair').textContent='בחרו משבצת לבדיקת קשר';return}
  const [a,b]=pair.map(i=>people[i]);
- $('pair').innerHTML=[[a,b],[b,a]].map(([u,v])=>{
+ $('pair').innerHTML='<b>פנימי · '+names[a.i]+' '+num(a.t)+' | '+names[b.i]+' '+num(b.t)+' · משותף '+num(shared(a,b))+'</b><br>'+[[a,b],[b,a]].map(([u,v])=>{
   const {q,d,t}=relation(u,v);
   return names[u.i]+' כלפי '+names[v.i]+' · <bdi>QI '+num(q)+' · DR '+num(d)+' · τ '+num(t)+'</bdi>'
  }).join('<br>')
 }
+$('shared').onclick=()=>{sharedView=true;update()};
+$('directional').onclick=()=>{sharedView=false;update()};
 $('matrix').onclick=e=>{if(e.target.dataset.link){pair=e.target.dataset.link.split(',');showPair()}};
 $('members').onclick=e=>{if(e.target.dataset.person)follow(+e.target.dataset.person);
  const id=e.target.dataset.profile;
@@ -159,9 +173,10 @@ function say(action){
 
   }else{
 
+   const stamp=++sequence;
    for(const a of group){
-    inform(a,({truth:.20,half:-.05,lie:-.35})[action]);
-    if(action!=='half')a.carrier=action==='lie';
+    inform(a,direct[action]);
+    remember(a,action,stamp);
    }
   }
   for(const a of group){a.cool=clock+10;a.goal=null}
@@ -243,6 +258,20 @@ function address(action){
   }else for(const r of row){
    r.end.q=lerp(r.q,r.end.q,.5);r.end.d=lerp(r.d,r.end.d,.5)
   }
+  // Scale the previous council outcome by perception. Bound both axes and the mean.
+  const scale=.5*speed(a)/1.24;
+  if(qBad!==dBad){
+   for(const r of row){r.end.q=lerp(r.q,r.end.q,scale);r.end.d=lerp(r.d,r.end.d,scale)}
+  }else{
+   const meanAt=f=>row.reduce((v,r)=>v+lerp(r.d,r.end.d,f)*(1-lerp(r.q,r.end.q,f))/2,0)/7;
+   const target=lerp(a.t,meanAt(1),scale);
+   let left=0,right=scale;
+   for(let i=0;i<36;i++){
+    const m=(left+right)/2;
+    if(qBad?meanAt(m)>=target:meanAt(m)<=target)right=m;else left=m
+   }
+   for(const r of row){r.end.q=lerp(r.q,r.end.q,left);r.end.d=lerp(r.d,r.end.d,left)}
+  }
   return {a,row,duration:1+2.5*a.p,from:a.t}
  });
  council.action=action;
@@ -265,7 +294,7 @@ function processSpeech(dt){
  }
  sequence++;
  for(const {a} of c.plans){
-  a.carrier=c.food==='empty'||c.food==='blameQ';a.message=c.action;a.version=sequence;
+  remember(a,c.food==='empty'||c.food==='blameQ'?'lie':'truth',sequence);a.message=c.action;a.version=sequence;
   if(a.i)spoken.add(a.i)
  }
  release();
@@ -286,27 +315,37 @@ function move(a,to,speed){
 }
 // Both directions use the pre-contact state. A repeated message reinforces more gently.
 const ready=a=>clock+1e-9>=a.cool;
-const fresh=(a,b)=>(a.carrier&&!b.carrier)||a.version>b.version;
+const fresh=(a,b)=>a.stamp>b.stamp||a.version>b.version;
+function reflect(a,b,mid){
+ // Nudge only this relationship toward the shared pre-contact tension.
+ const e=a.edges[b.i];
+ if(e.d>0){
+  const desired=clamp(1-2*mid/e.d);
+  e.q=lerp(e.q,desired,.05*speed(a))
+ }
+}
 function exchange(a,b){
  if(!ready(a)||!ready(b)||a===b||dist(a,b)>88)return false;
  const armed=a.armed||b.armed;
  const social=a.i!==0&&b.i!==0;
- if(!armed&&!(social&&(a.carrier||b.carrier||a.version||b.version)))return false;
+ if(!armed&&!(social&&(a.kind||b.kind||a.version||b.version)))return false;
  const labels=[];
  if(social){
-  const repeatLie=a.carrier&&b.carrier;
-  if(repeatLie||a.carrier||b.carrier){
-   if(repeatLie){inform(a,-.10);inform(b,-.10)}
-   else{
-    const listener=a.carrier?b:a;
-    listener.carrier=true;inform(listener,-.425)
-   }
-   labels.push(repeatLie?'חיזוק שקר':'העברת שקר')
+  const mid=shared(a,b);
+  reflect(a,b,mid);reflect(b,a,mid);
+  if(a.kind||b.kind){
+   const [source,listener]=a.stamp>=b.stamp?[a,b]:[b,a];
+   const kind=source.kind,repeat=listener.kind===kind;
+   if(repeat){
+    inform(source,echo[kind]);inform(listener,echo[kind])
+   }else inform(listener,transfer[kind]);
+   remember(listener,kind,source.stamp);
+   labels.push((repeat?'חיזוק ':'העברת ')+reports[kind])
   }
   if(a.version||b.version){
    const [sender,receiver]=a.version>=b.version?[a,b]:[b,a];
    const repeated=sender.message===receiver.message;
-   if(repeated){adjust(sender,sender.message,.12);adjust(receiver,sender.message,.12)}
+   if(repeated){adjust(sender,sender.message,.06);adjust(receiver,sender.message,.06)}
    else adjust(receiver,sender.message);
    receiver.version=sender.version;
    labels.push((repeated?'חיזוק ':'העברת ')+(['apart','blameD'].includes(sender.message)?'פיצול':'שייכות'))
@@ -316,14 +355,14 @@ function exchange(a,b){
  if(armed){
   for(const [u,v] of [[a,b],[b,a]]){
    const e=u.edges[v.i];
-   e.q=clamp(e.q-.21*speed(u));e.d=Math.min(1,e.d+.095*speed(u))
+   e.q=clamp(e.q-.105*speed(u));e.d=Math.min(1,e.d+.0475*speed(u))
   }
   shocks++;labels.push('מפגש עם חנית')
  }
  a.cool=b.cool=clock+10;
  a.goal=b.goal=null;
  pair=[a.i,b.i];
- note(names[a.i]+' ו'+names[b.i]+' · '+labels.join(' · '));
+ note(names[a.i]+' ו'+names[b.i]+' · '+labels.join(' · ')+' · מתח משותף בתחילת המפגש '+shared(a,b).toFixed(3));
  return true
 }
 function tick(dt){
@@ -333,7 +372,7 @@ function tick(dt){
  if(x||y)move(me,{x:me.x+x*100,y:me.y+y*100},dt*240);
  else if(target){move(me,target,dt*245);if(!target.i&&dist(me,target)<3)target=null}
  const others=people.slice(1);
- const canSpread=(a,b)=>a.armed||b.armed||a.carrier||b.carrier||a.version||b.version;
+ const canSpread=(a,b)=>a.armed||b.armed||a.kind||b.kind||a.version||b.version;
  for(const a of others){
   if(a.lock&&dist(me,a)>105)a.lock=false;
   const next=others.filter(b=>b!==a&&canSpread(a,b)&&ready(b)).sort((b,c)=>Number(fresh(a,c))-Number(fresh(a,b))||dist(a,b)-dist(a,c))[0];

@@ -43,3 +43,8 @@
 .profile th{font-size:12px;line-height:1.1;overflow-wrap:anywhere}
 .profile td{background:#fff}
 @media(max-width:490px){.profile{padding:7px}.profile summary{font-size:14px}.profile table{font-size:12px;border-spacing:2px}.profile th{font-size:11px;padding:4px 0}}
+.mapMode{display:flex;gap:5px;margin:8px 0}.mapMode button{background:#e0ece6;color:#143d40;flex:1;padding:6px;font-size:14px;min-height:36px}
+.mapMode button[aria-pressed=true],#matrix .self{background:#143d40;color:white}
+#matrix .self{font-size:11px;direction:ltr}
+#members td{overflow-wrap:anywhere}
+@media(max-width:470px){.profile table{font-size:11px}.profile th{font-size:10px}.profile td{padding:4px 0}#members th{font-size:11px}}

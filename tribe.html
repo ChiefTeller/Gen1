@@ -1,48 +1,326 @@
-<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>מלך השבט | דור ראשון</title><link rel="stylesheet" href="gen.css"><body><nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav><main><header><h1>אני מלך השבט</h1><p>יש לי 100 אנשים. יש אוכל לכולם. אז למה כולם רבים?</p></header>
-<style>main{max-width:840px}article h2{margin:10px 0 16px}article p{font-size:19px}#sky svg{width:100%;height:210px;border-radius:24px}label{display:block;font-weight:bold;margin:12px 0}#chart{display:block;width:100%;height:145px}#zones{display:flex;gap:2px;font-size:14px;text-align:center}#zones b{flex:1;padding:6px}#caves{font-size:15px}button[aria-pressed=true]{background:#be542d}.bar{height:12px;border-radius:6px;background:#188573;margin:6px 0 12px;transition:width .3s}</style>
-<div id="sky"><svg aria-hidden="true" viewBox="0 0 360 208" preserveAspectRatio="xMidYMid slice" style="background:#ffbd78"><circle cx="138" cy="81" r="52" fill="#ffeead"/><path fill="#e68154" d="M0 74L64 48 166 133 270 44 360 98V208H0"/><path fill="#ae5140" d="M0 155L82 95 182 162 360 104V208H0"/><path fill="#633841" d="M0 175Q90 132 190 171L212 101 257 47 310 25 360 56V208H0"/><path fill="#242838" d="M221 191Q249 55 308 87L360 140V208H0V180Q96 153 221 191"/><path fill="#ff723b" d="M261 178Q238 166 258 135L260 151 273 121Q300 176 261 178"/><path fill="#ffdf76" d="M260 178Q249 167 269 150L276 174"/><path transform="translate(17 192) scale(1.6)" fill="#113c40" d="M-4 0v-15h-21l14-25h-9L0-82l19 42h-8l15 25H4V0"/><path transform="translate(60 185) scale(0.95)" fill="#113c40" d="M-4 0v-15h-21l14-25h-9L0-82l19 42h-8l15 25H4V0"/><g stroke="#272636" stroke-width="6" stroke-linecap="round"><circle cx="139" cy="125" r="7" fill="#242838"/><path d="M139 135v20l-10 21m10-21 12 21m-27-40 16 9 18-10m3-21-3 62" fill="none"/></g><path fill="#fff2a6" d="M128 114l-3-17 12 8 5-14 6 14 10-7-7 17"/></svg></div>
-<article><small>01 / מה המלך רואה?</small><h2>חילקתי את השבט לחמש מערות</h2>
-<p>20 איש בכל מערה. אף אחד לא רעב. ספרתי כמה פעמים רבים בתוך המערות בשבוע.</p>
-לפני · 40 מריבות<div class="bar" style="width:100%;background:#df7148"></div>אחרי · 5 מריבות<div class="bar" style="width:12.5%"></div>
-<button onclick="document.getElementById('outside').hidden=false">מה קורה בין המערות?</button><p hidden id="outside">שתי מערות נגד שלוש. מחביאים אוכל ומכינים נשק. ספרתי 87.5% פחות מריבות בפנים. עכשיו צריך לבדוק גם את הקשרים בחוץ.</p></article>
-<article><small>02 / תבונה · איכות המידע</small><h2>יש עשן. מי שרף את המחסן?</h2><p>איש אחד צועק ״הם שרפו לנו את האוכל!״ לפני שאני שולח את השבט לריב, אני בודק.</p><label>כמה בדקנו? <input id="smoke" type="range" min="0" max="3" value="0"></label><output id="proof"></output></article>
-<article><small>03 / אחדות תוך שמירה על זהות וחירות</small><h2>אני צייד. אתה דייג.</h2><p>אנחנו שונים. מה נעשה כשיש רק שביל אחד לנהר? לחצו על משבצת.</p><table><tr><th>יחסים</th><th>תלות</th><th>עצמאות</th></tr>
-<tr><th>ניגוד</th><td><button data-r="שנינו חייבים לעבור. כל אחד חוסם את השני.">חסימה</button></td><td><button data-r="כל אחד מוצא דרך אחרת. עדיין רבים על השטח.">יריבות</button></td></tr>
-<tr><th>השלמה</th><td><button data-r="אני צריך את הסירה שלך. אתה צריך את החבל שלי.">צורך הדדי</button></td><td><button data-r="כל אחד יכול להסתדר לבד. יחד בחרנו לבנות גשר.">בחירה</button></td></tr></table><output id="relation"></output></article>
-<article><small>04 / רווחה · הפחתת מתח מזיק</small><h2>אפשר להישאר שונים ולריב פחות?</h2><p>הזיזו את איכות המידע ימינה. אחר כך שנו את מידת ההבחנה בין הצדדים.</p>
-<label>הבחנה DR <output id="dv"></output><input id="dr" type="range" min="0" max="1" step=".05" value=".8"></label>
-<label>איכות מידע QI <output id="qv" dir="ltr"></output><input id="qi" type="range" min="-1" max="1" step=".05" value="-.5"></label>
-<svg id="chart" viewBox="0 0 320 144" direction="ltr"><path d="M30 8V119H306" fill="none" stroke="#385357"/><g font-size="12"><text x="8" y="16">1</text><text x="8" y="121">0</text><text x="25" y="136">−1</text><text x="163" y="136">0</text><text x="290" y="136">+1</text><text x="220" y="136">QI</text><text x="8" y="59">τ</text></g><path id="line" stroke="#158278" stroke-width="3"/><circle id="dot" r="6" fill="#e65831"/></svg>
-<div id="zones"><b class="cool">נמוך<br>0–0.2</b><b class="mid">בינוני<br>עד 0.5</b><b class="hot">גבוה<br>עד 1</b></div>
-<h3 id="tval"></h3><small>משוואת המתח המנורמל במודל · <bdi>τ = DR × (1 − QI) / 2</bdi>. טווחי הצבע להמחשה.</small></article>
-<article><small>05 / הרחבת מרחב האפשרויות הנתפס</small><h2>יש רק שתי דרכים?</h2><p>לחלק שווה בשווה או שכל אחד ייקח כמה שירצה?</p><ol id="options"><li>חלוקה שווה</li><li>לקיחה חופשית</li></ol><button id="more">עוד רעיון</button><p>הדרך יכולה להיות קיימת גם לפני שהמלך רואה אותה. בכל גילוי גדל מה שאנחנו רואים שאפשר לעשות (Pᴰ).</p></article>
-<article><small>06 / מתח מערכתי</small><h2>חמש מערות. עשרה קשרים.</h2><p>כל צבע מראה את המתח בין שתי מערות. מה קורה כשמסתירים אוכל?</p>
-<div class="row"><button data-s="0">לפני</button><button data-s="1">שתי בריתות</button><button data-s="2">בדיקה משותפת</button></div><table id="caves"></table><output id="avg"></output><p id="story"></p><small>סימולציה בלבד. לכל קשר משקל שווה. כל זוג נספר פעם אחת.</small></article>
-<article><small>07 / עוגן ושליח</small><h2>אדם אחד בדק את המחסן</h2><p>הוא מראה לשכן איך לבדוק. אם כל מי שלמד מלמד עוד אדם חדש בכל סבב, כמה יודעים לבדוק?</p><input aria-label="סבבי לימוד" type="range" id="rounds" min="0" max="7" value="1"><output id="count"></output><div id="people" style="display:grid;grid-template-columns:repeat(20,1fr);gap:4px"></div><small>זו הנחה למשחק. בחיים כדאי לבדוק מי באמת למד ומי רק שמע.</small></article>
-<article><small>08 / המלך בודק גם את עצמו</small><h2>היום שקט. הצלחתי?</h2><p>אני חוזר לכל מערה. האם מישהו רעב? האם מותר לו לדבר? האם המחסנים פתוחים לבדיקה? איזה פתרון חדש מצאנו יחד?</p><p>אם שומעים משהו חדש, משנים את ההחלטה ובודקים שוב. ככה גם המלך לומד.</p><a class="cta" href="game.html">עכשיו תורכם לשחק ←</a> <a class="cta" href="research.html">לכלי המחקר</a></article>
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מלך השבט, הקשב לזוגא | דור ראשון</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f1e8;color:#302b24;font-family:Arial,sans-serif;line-height:1.6}
+main{max-width:800px;margin:auto;padding:16px}
+header{background:#233c32;color:#fff8e8;border-radius:22px;padding:25px;text-align:center}
+h1{font-size:28px;line-height:1.3;margin:10px 0}
+h2{font-size:21px;line-height:1.4;margin:5px 0 12px}
+h3{font-size:16px;margin:12px 0 6px}
+p{margin:8px 0}
+section{background:#fffdf8;border:1px solid #e5ddcd;border-radius:18px;padding:18px;margin-top:15px}
+.small{font-size:12px;color:#796e5f}
+.tag{font-size:12px;font-weight:bold;color:#94632d}
+.hero{font-size:38px;letter-spacing:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.tile{background:#ffffff12;border:1px solid #ffffff28;border-radius:12px;padding:12px}
+.tile b{display:block;font-size:17px}
+.tile span{font-size:13px}
+.quote{border-right:4px solid #b9823c;background:#f6eddd;padding:12px;margin-top:15px;border-radius:8px;font-weight:bold}
+table{width:100%;border-collapse:separate;border-spacing:4px;text-align:center;font-size:14px;table-layout:fixed}
+td,th{padding:10px 4px;border-radius:8px;overflow-wrap:anywhere}
+th{background:#eee8dc;color:#534b3e;font-size:13px}
+.good{background:#dceee0;color:#225d3b}
+.bad{background:#f6dcd4;color:#963b27}
+.mid{background:#f9ebc8;color:#73531d}
+label{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-top:16px}
+input[type=range]{width:100%;accent-color:#2d7556;direction:ltr;cursor:pointer;margin:12px 0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:#736657;direction:ltr}
+.ends span{direction:rtl}
+button{font-family:inherit;font-size:14px;font-weight:bold;background:#ece6d9;color:#3d392e;padding:10px 13px;border:1px solid #ded4c3;border-radius:10px;cursor:pointer}
+button:hover,button.on{background:#285d46;color:white;border-color:#285d46}
+.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.track{height:19px;background:#ece8df;border-radius:6px;overflow:hidden;direction:ltr}
+.fill{height:100%;border-radius:6px;transition:width .3s}
+.line{display:flex;justify-content:space-between;margin:12px 0 5px;font-size:14px}
+.number{font-size:36px;font-weight:bold;line-height:1.2}
+.center{text-align:center}
+.formula{direction:ltr;font-family:Georgia,serif;font-size:20px;text-align:center;padding:10px;background:#f4f0e8;border-radius:10px;margin:12px 0}
+svg{width:100%;display:block;margin:8px auto}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.choice{padding:10px 2px;border:1px dashed #c8beac;border-radius:10px;text-align:center;opacity:.3;font-size:13px;background:#f0ece3}
+.choice.show{opacity:1;background:#deeee2;border:1px solid #a4c4ae}
+.choice div{font-size:26px}
+#matrix td{padding:12px 2px;font-weight:bold;font-size:13px}
+#matrix th{padding:7px 0}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.summary div{padding:12px 3px;border-radius:10px;background:#f2eee5;text-align:center;font-size:12px}
+.summary b{display:block;font-size:23px;direction:ltr}
+footer{background:#233c32;color:#fff8e8;border-radius:18px;padding:22px;margin:16px 0;text-align:center}
+footer p{font-size:18px}
+#loop{background:#f0f5eb;border-radius:12px;padding:15px;text-align:center;font-weight:bold}
+.note{font-size:12px;color:#756b5d;padding:10px 3px}
+nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}a{color:#285d46;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="hero">🪨 🧔 🏕️ 🔥</div>
+<h1>מלך השבט, הקשב לזוגא</h1>
+<p>יש לך 100 אנשים. חמש מערות.<br>אנשים שונים. שבט אחד.</p>
+<p>מה התפקיד שלך כמלך?</p>
+<div class="grid">
+<div class="tile"><b>🧠 תבונה</b><span>שאנשים ידעו יותר</span></div>
+<div class="tile"><b>🤝 אחדות</b><span>שאנשים שונים יחיו יחד</span></div>
+<div class="tile"><b>🔥 רווחה</b><span>שאנשים יסבלו פחות</span></div>
+<div class="tile"><b>🌱 אפשרויות</b><span>שאנשים יוכלו להיות יותר</span></div>
+</div>
+</header>
+
+<section>
+<div class="tag">מטרה ראשונה · QI</div>
+<h2>🧠 1. תן לאנשים לדעת</h2>
+<p>איש מערה רואה עשן.</p>
+<p>איש ראשון אומר: אויב בא!</p>
+<p>איש שני אומר: מישהו מבשל בשר.</p>
+<p>מלך חכם שולח אדם לבדוק.</p>
+<div class="buttons">
+<button onclick="info(0,this)" class="on">שמועה</button>
+<button onclick="info(1,this)">שואלים עוד אנשים</button>
+<button onclick="info(2,this)">בודקים בעצמנו</button>
+</div>
+<div id="infoText" class="quote"></div>
+<div class="line"><b>איכות המידע</b><b id="infoValue" dir="ltr"></b></div>
+<div class="track"><div class="fill" id="infoFill"></div></div>
+<h3>מטריצת המידע</h3>
+<table>
+<tr><th>מידע</th><th>איך בודקים?</th><th>QI לדוגמה</th></tr>
+<tr><td class="bad">מטעה</td><td class="bad">מאמינים לשקר</td><td class="bad" dir="ltr">−1</td></tr>
+<tr><td class="mid">חלקי</td><td class="mid">יודעים קצת</td><td class="mid">0</td></tr>
+<tr><td class="good">איכותי</td><td class="good">בודקים ולומדים</td><td class="good" dir="ltr">+1</td></tr>
+</table>
+<div class="quote">מלך חכם מלמד את אנשי השבט כיצד לגלות בעצמם מה נכון.</div>
+</section>
+
+<section>
+<div class="tag">מטרה שנייה · DR & R</div>
+<h2>🤝 2. תן לאנשים להיות שונים</h2>
+<p>אני צייד. אתה דייג.</p>
+<p>אם כולם יצודו, מי יביא דגים?</p>
+<p>אם כולם ידוגו, מי יביא בשר?</p>
+<h3>מטריצת היחסים של השבט</h3>
+<table>
+<tr><th>יחסים</th><th>תלות</th><th>עצמאות</th></tr>
+<tr><th>השלמה</th><td class="mid">🤝<br>עוזרים, חייבים זה את זה</td><td class="good">🏹 🐟<br>יכולים לבד, בוחרים יחד</td></tr>
+<tr><th>ניגוד</th><td class="bad">⚔️<br>רבים על אותו בשר</td><td class="mid">🛖 🛖<br>מתרחקים וחיים בנפרד</td></tr>
+</table>
+<p>אני נשאר צייד.<br>אתה נשאר דייג.<br>הערב אוכלים גם בשר וגם דגים.</p>
+<div class="quote">אחדות אינה דורשת שכולנו נהיה אותו אדם.</div>
+</section>
+
+<section>
+<div class="tag">מטרה שלישית · τ</div>
+<h2>🔥 3. הפחת את המתח המזיק</h2>
+<p>אתה חושב שאני גונב לך אוכל.<br>אני חושב שאתה גונב לי אוכל.<br>אנחנו מכינים מקלות.</p>
+<p>פתחנו את המחסן יחד. גילינו שחיות אוכלות את הבשר בלילה.</p>
+<div class="formula">τₙ = DR × (1 − QI) / 2</div>
+<p class="small">הזז את המדדים וראה כיצד המתח משתנה בלי שתצטרך להפוך את האנשים לזהים.</p>
+<label for="dr">כמה אנחנו מובחנים? <span dir="ltr" id="drV"></span></label>
+<input type="range" id="dr" min="0" max="1" step=".05" value=".9" oninput="tension()">
+<div class="ends"><span>0 · אין הבחנה</span><span>1 · הבחנה מלאה</span></div>
+<label for="qi">כמה המידע איכותי? <span dir="ltr" id="qiV"></span></label>
+<input type="range" id="qi" min="-1" max="1" step=".05" value="-.8" oninput="tension()">
+<div class="ends"><span>−1 · מידע מטעה</span><span>+1 · מידע איכותי</span></div>
+<div class="center" style="margin:20px 0 10px">
+<div class="small">מתח ביחס למתח המרבי במודל</div>
+<div id="tV" class="number"></div>
+</div>
+<div class="track"><div class="fill" id="tFill"></div></div>
+<div class="buttons">
+<button onclick="preset(.9,-.8)">⚔️ חשד</button>
+<button onclick="preset(.9,.8)">🧠 הבנה</button>
+<button onclick="preset(.9,1)">🤝 אחדות המידע</button>
+<button onclick="preset(0,-.8)">מחיקת ההבחנה</button>
+</div>
+<svg id="curve" viewBox="0 0 340 205" role="img" aria-label="גרף מתח לפי איכות מידע ברמת הבחנה נבחרת"></svg>
+<div class="small center">ציר אופקי — איכות המידע | ציר אנכי — המתח</div>
+<h3>אינטרוולים של מתח כאשר DR = 0.9</h3>
+<table>
+<tr><th>QI</th><th>מתח</th><th>המחשה</th></tr>
+<tr><td dir="ltr">−1 עד −0.5</td><td class="bad" dir="ltr">67.5–90%</td><td>🔥🔥🔥🔥</td></tr>
+<tr><td dir="ltr">−0.5 עד 0</td><td class="mid" dir="ltr">45–67.5%</td><td>🔥🔥🔥</td></tr>
+<tr><td dir="ltr">0 עד +0.5</td><td class="mid" dir="ltr">22.5–45%</td><td>🔥🔥</td></tr>
+<tr><td dir="ltr">+0.5 עד +1</td><td class="good" dir="ltr">0–22.5%</td><td>🔥</td></tr>
+</table>
+<div class="quote" id="tAdvice"></div>
+</section>
+
+<section>
+<div class="tag">מטרה רביעית · Pᴰ</div>
+<h2>🌱 4. פתח לאדם אפשרויות</h2>
+<p>ילד קטן נולד במערה של ציידים.</p>
+<p>הוא חושב שיש לו רק דרך אחת בחיים.</p>
+<p>יום אחד הוא יוצא מהמערה ופוגש אנשים נוספים.</p>
+<label for="poss">כמה דרכים הילד מכיר? <span id="pV"></span></label>
+<input type="range" id="poss" min="1" max="8" step="1" value="1" oninput="possibilities()">
+<div class="choices" id="choices"></div>
+<div class="line"><b>מרחב מוכר לילד מתוך הדוגמה</b><b id="pPct"></b></div>
+<div class="track"><div class="fill" id="pFill" style="background:#33805a"></div></div>
+<div class="formula">Pᴰ ≺ P</div>
+<p>הדגים היו בנהר גם לפני שהילד למד לדוג.</p>
+<p>הצמחים היו ביער גם לפני שהילד למד לרפא.</p>
+<p>כשהילד לומד, הוא מתחיל לראות אפשרויות שלא ראה קודם.</p>
+<div class="quote">מלך חכם נותן לילד גם להכיר את הנהר וגם את הכלים לדוג בו.</div>
+<div class="small">שמונה האפשרויות הן דוגמה מוגבלת. מרחב האפשרויות בקאנון אינסופי.</div>
+</section>
+
+<section>
+<div class="tag">המבנה הרקורסיבי · מתח מערכתי</div>
+<h2>🛖 5. עכשיו הסתכל על כל השבט</h2>
+<p>חמש מערות. בכל מערה 20 אנשים.</p>
+<p>בתוך כל מערה שקט. אבל המערות מתחילות לחשוד זו בזו.</p>
+<p><b>האם הצלחת כמלך?</b></p>
+<div class="buttons" id="scenarios">
+<button onclick="scenario(0,this)">שבט מתוח</button>
+<button onclick="scenario(1,this)" class="on">שקט מקומי</button>
+<button onclick="scenario(2,this)">שיתוף מידע</button>
+<button onclick="scenario(3,this)">עוגנים מתפשטים</button>
+</div>
+<svg id="network" viewBox="0 0 340 258" role="img" aria-label="עשרה קשרים בין חמש מערות"></svg>
+<div style="display:flex;justify-content:center;gap:15px;font-size:12px;flex-wrap:wrap"><span>🟢 מתח נמוך</span><span>🟠 בינוני</span><span>🔴 גבוה</span></div>
+<h3>מטריצת המתח בין המערות</h3>
+<table id="matrix" dir="ltr"></table>
+<div class="summary">
+<div>בתוך המערות<b id="inside"></b></div>
+<div>בין המערות<b id="outside"></b></div>
+<div>הקשר המתוח ביותר<b id="worst"></b></div>
+</div>
+<div class="quote" id="scenarioText"></div>
+<p class="small">סימולציה. כל תא מייצג מתח מנורמל בין שתי מערות. הממוצע החיצוני מחושב על פני עשרה קשרים שווי משקל. המתח הפנימי מוצג בנפרד.</p>
+</section>
+
+<section>
+<div class="tag">עוגן · ZAnchor</div>
+<h2>⚓ 6. למד אדם אחד ללמד אחרים</h2>
+<p>מלך מלמד אדם אחד לבדוק את מחסן המזון.</p>
+<p>האדם מלמד שני אנשים. כל אחד מהם מלמד שניים נוספים.</p>
+<label for="generation">כמה סבבים עברו? <span id="generationV"></span></label>
+<input id="generation" type="range" min="0" max="7" value="3" oninput="anchor()">
+<svg id="anchorGraph" viewBox="0 0 340 185"></svg>
+<div class="center">
+<div class="number" style="color:#286846" id="anchorN"></div>
+<div>אנשים למדו מתוך 100</div>
+</div>
+<p class="small">המחשה בהנחת שני לומדים חדשים לכל מלמד, ללא כפילויות, עד שכל השבט לומד. במציאות יש לבדוק שהמידע נכון ושהלמידה אכן מתרחשת.</p>
+<div class="quote">עוגן טוב מאפשר לאחרים להפוך לעוגנים בעצמם.</div>
+</section>
+
+<section>
+<div class="tag">הסינתזה · לולאת משוב</div>
+<h2>♾️ 7. ארבע המטרות מולידות זו את זו</h2>
+<div id="loop">
+🧠 האדם לומד<br>
+↓<br>
+🤝 האדם מבין את האחר<br>
+↓<br>
+🔥 פחות מתח מזיק<br>
+↓<br>
+🌱 יותר אפשרויות להתפתח<br>
+↓<br>
+💡 האדם מגלה דבר חדש<br>
+↓<br>
+🧠 השבט כולו לומד
+</div>
+<p>ועכשיו השבט מלמד את הילד הבא את מה שהילד הראשון גילה.</p>
+<p><b>זוגא בתוך זוגא. אדם משנה שבט. שבט משנה אדם.</b></p>
+</section>
+
+<section>
+<div class="tag">מטא־זוגא · המלך בוחן את עצמו</div>
+<h2>👑 8. ובסוף כל יום, שאל את עצמך</h2>
+<table>
+<tr><th>מטרה</th><th>השאלה למלך</th></tr>
+<tr><td>🧠 תבונה</td><td>האם אנשי השבט יודעים יותר?</td></tr>
+<tr><td>🤝 אחדות</td><td>האם הם יכולים להיות שונים ולחיות יחד?</td></tr>
+<tr><td>🔥 רווחה</td><td>האם הם סובלים פחות?</td></tr>
+<tr><td>🌱 אפשרויות</td><td>האם הם יכולים לבחור יותר דרכים בחיים?</td></tr>
+</table>
+<p>ואם נכשלת?</p>
+<p>תראה מה עשית. תלמד. תשנה את עצמך. נסה שוב.</p>
+<div class="formula">Zα → ZWitness(ΔZ) → ΔZself → Zβ</div>
+</section>
+
+<footer>
+<div style="font-size:34px">🪨</div>
+<h2>כל תורת המדינה בארבע שורות</h2>
+<p>תן לאדם לדעת.</p>
+<p>תן לאדם להיות מי שהוא.</p>
+<p>תן לאדם לחיות בפחות סבל.</p>
+<p>תן לאדם לגלות מה עוד הוא יכול להיות.</p>
+<hr style="border:0;border-top:1px solid #ffffff40;margin:20px">
+<b>ומלך חכם יודע שגם הוא עדיין לומד.</b>
+</footer>
+<div class="note">מבוסס על קאנון זוגא, בפרט ZG-C023, C033–034, C037, C057, C080–081 ו־C088. ארבע המטרות הן יישום מדיני מוצע. המספרים והתרחישים משמשים להמחשה מתמטית ולימודית.</div>
+<section><h2>👑 מבחן המלך</h2>בתוך המערות ירד מספר המריבות מ־40 ל־5 בשבוע. האם המתח בשבט ירד ב־87.5%?
+<details><summary>מה עוד צריך לבדוק?</summary>ספרנו מריבות בתוך המערות. אולי בחוץ כבר מכינים מקלות. חזרו למטריצה והשוו בין ״שבט מתוח״ ל״שקט מקומי״. מה קרה לקשר המתוח ביותר?</details></section>
+<nav><a href="index.html">לדף הבית</a><a href="game.html">למשחק השבט</a><a href="research.html">לכלי המחקר</a></nav>
+</main>
 <script>
-const el=id=>document.getElementById(id);
-function update(){
- el('proof').textContent=['שמעתי צעקה. עוד אין לי הוכחה.','ראיתי עשן. עוד לא מצאתי איפה האש.','הלכנו למחסן. האוכל שם.','בדקנו יחד. העשן בא מהמדורה שבה מבשלים.'][el('smoke').value];
- let d=+el('dr').value,q=+el('qi').value,t=d*(1-q)/2;
- el('dv').textContent=d.toFixed(2);el('qv').textContent=q.toFixed(2);
- el('line').setAttribute('d','M30 '+(119-110*d)+' L304 119');el('dot').setAttribute('cx',30+137*(q+1));el('dot').setAttribute('cy',119-110*t);
- el('tval').textContent='מתח מחושב '+t.toFixed(3)+' · '+(t<=.2?'נמוך':t<=.5?'בינוני':'גבוה');
- let r=+el('rounds').value,n=Math.min(100,2**r);
- el('count').textContent='סבב '+r+' · '+n+' מתוך 100';
- el('people').innerHTML=Array.from({length:100},(_,i)=>'<i style="aspect-ratio:1;border-radius:50%;background:'+(i<n?'#148675':'#dfe9df')+'"></i>').join('')
+const $=id=>document.getElementById(id);
+const pct=x=>+(x*100).toFixed(2)+'%';
+const color=x=>x>.6?'#bd4e36':x>.25?'#ce902e':'#33805a';
+function activate(btn){if(!btn)return;[...btn.parentNode.children].forEach(b=>b.classList.toggle('on',b===btn))}
+function info(i,b){
+activate(b);
+let a=[[-.8,'כולם רצים בבהלה. אף אחד עדיין לא בדק מאיפה העשן.'],[0,'שלושה אנשים ראו עשן. עדיין איננו יודעים מה גרם לו.'],[.9,'בדקנו. איש המערה השכנה מבשל בשר. אפשר להירגע.']];
+let v=a[i][0];$('infoText').textContent=a[i][1];$('infoValue').textContent=v>0?'+'+v:v;$('infoFill').style.width=(v+1)*50+'%';$('infoFill').style.background=color((1-v)/2)
 }
-document.oninput=update;update();
-for(let b of document.querySelectorAll('[data-r]'))b.onclick=()=>{document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));el('relation').textContent=b.dataset.r};
-document.querySelector('[data-r]').click();
-let ideas=['חלוקה לפי הצורך','שמירת מזון לשבוע קשה','מחסן משותף עם ספירה גלויה','לנסות שיטה לשבוע ולשאול כל מערה מה השתנה'];
-el('more').onclick=()=>{el('options').insertAdjacentHTML('beforeend','<li>'+ideas.shift()+'</li>');if(!ideas.length)el('more').hidden=true};
-let names=[...'אבגדה'];for(let b of document.querySelectorAll('[data-s]'))b.onclick=()=>{
- document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
- let s=+b.dataset.s,sum=0,peak=0;
- el('caves').innerHTML='<tr><th>מערה</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+names.map((n,i)=>'<tr><th>'+n+'</th>'+names.map((_,j)=>{
- if(i===j)return '<td>—</td>';let v=[.3,(i<2)===(j<2)?.1:.8,(i<2)===(j<2)?.1:.2][s];if(i<j)sum+=v;peak=Math.max(v,peak);return '<td class="'+(v<=.2?'cool':v<=.5?'mid':'hot')+'">'+v+'</td>'}).join('')+'</tr>').join('');
- el('avg').textContent='ממוצע '+(sum/10).toFixed(2)+' · שיא '+peak;
- el('story').textContent=['המתח דומה בכל הקשרים.','בתוך כל ברית שקט יותר. בין הבריתות שישה קשרים במתח גבוה.','בתרחיש הזה המערות ספרו יחד את המזון והמתח בין הבריתות ירד.'][s]
-};document.querySelector('[data-s="1"]').click()
-</script></main><footer>תורת זוגא &nbsp; · &nbsp; נדב טלר &nbsp; · &nbsp; GEN1</footer></body></html>
+function preset(d,q){$('dr').value=d;$('qi').value=q;tension()}
+function tension(){
+let d=+$('dr').value,q=+$('qi').value,t=d*(1-q)/2;
+$('drV').textContent=d.toFixed(2);$('qiV').textContent=(q>0?'+':'')+q.toFixed(2);
+$('tV').textContent=pct(t);$('tV').style.color=color(t);$('tFill').style.width=pct(t);$('tFill').style.background=color(t);
+$('tAdvice').textContent=d===0?'ההבחנה נעלמה במודל. האם זה מה שרצינו?':q===1?'אנחנו עדיין שונים. המתח במודל הגיע לאפס.':q>.4?'המידע השתפר. אפשר להישאר שונים ולחיות יחד.':'נסה לשפר את המידע בלי לשנות את ההבחנה.';
+let s='';
+for(let i=0;i<=4;i++){
+let y=160-i*35,x=44+i*68;
+s+='<path d="M44 '+y+'H316" stroke="#e0d8c9"/><text x="36" y="'+(y+4)+'" text-anchor="end" direction="ltr" font-size="10" fill="#685e50">'+i*25+'%</text>';
+s+='<text x="'+x+'" y="179" direction="ltr" text-anchor="middle" font-size="11" fill="#685e50">'+(-1+i*.5)+'</text>'}
+s+='<path d="M44 20V160H316" stroke="#7d7467" fill="none"/>';
+s+='<path d="M44 '+(160-d*140)+'L316 160" stroke="#286846" stroke-width="3" fill="none"/>';
+let x=44+(q+1)*136,y=160-t*140;
+s+='<path d="M'+x+' 160V'+y+'H44" stroke="#aa8860" stroke-dasharray="4 4" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="'+color(t)+'" stroke="white" stroke-width="2"/>';
+s+='<text x="'+Math.max(65,Math.min(296,x))+'" y="'+Math.max(13,y-12)+'" font-size="12" direction="ltr" text-anchor="middle" font-weight="bold" fill="#285d46">'+pct(t)+'</text><text x="180" y="201" font-size="11" text-anchor="middle">QI</text>';
+$('curve').innerHTML=s;
+}
+function possibilities(){
+let n=+$('poss').value;
+let a=[['🏹','צייד'],['🐟','דייג'],['🌿','מרפא'],['🌾','חקלאי'],['🪓','בונה'],['🎨','צייר'],['🥁','מוזיקאי'],['🔭','חוקר']];
+$('choices').innerHTML=a.map((x,i)=>'<div class="choice '+(i<n?'show':'')+'"><div>'+(i<n?x[0]:'❔')+'</div>'+(i<n?x[1]:'טרם גילה')+'</div>').join('');
+$('pV').textContent=n+' מתוך 8';$('pPct').textContent=pct(n/8);$('pFill').style.width=pct(n/8)
+}
+function scenario(k,b){
+activate(b);
+const names=['א','ב','ג','ד','ה'],pos=[[170,30],[298,113],[247,219],[93,219],[42,113]];
+let v=[{inner:.65,local:.55,cross:.7},{inner:.08,local:.12,cross:.85},{inner:.08,local:.12,cross:.3},{inner:.05,local:.08,cross:.09}][k];
+let desc=['כולם רבים. גם בתוך המערות וגם ביניהן.','המריבות בתוך המערות פחתו. שתי מערות נגד שלוש. השבט עדיין בסכנה.','המנהיגים משתפים מידע על מזון. החשד בין המערות פוחת בתרחיש.','כל מערה יודעת לבדוק מידע וללמד מערה אחרת. השונות נשמרת והמתח פוחת.'];
+let m=Array.from({length:5},()=>Array(5).fill(0)),s='',sum=0,max=0;
+for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
+let t=(i<2)===(j<2)?v.local:v.cross;
+m[i][j]=m[j][i]=t;sum+=t;max=Math.max(max,t);
+s+='<line x1="'+pos[i][0]+'" y1="'+pos[i][1]+'" x2="'+pos[j][0]+'" y2="'+pos[j][1]+'" stroke="'+color(t)+'" stroke-width="'+(1.5+4*t)+'" opacity=".78"/>'}
+pos.forEach(([x,y],i)=>{s+='<circle cx="'+x+'" cy="'+y+'" r="28" fill="#fffaf0" stroke="'+color(v.inner)+'" stroke-width="3"/><text x="'+x+'" y="'+(y+1)+'" font-size="22" text-anchor="middle">🛖</text><text x="'+x+'" y="'+(y+18)+'" font-size="11" text-anchor="middle" fill="#302b24">'+names[i]+' · 20</text>'});
+$('network').innerHTML=s;
+let html='<tr><th>מערה</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>';
+m.forEach((r,i)=>{html+='<tr><th>'+names[i]+'</th>'+r.map((x,j)=>i===j?'<td style="background:#eee8dc">—</td>':'<td style="background:'+color(x)+';color:white">'+pct(x)+'</td>').join('')+'</tr>'});
+$('matrix').innerHTML=html;
+$('inside').textContent=pct(v.inner);$('outside').textContent=pct(sum/10);$('worst').textContent=pct(max);$('scenarioText').textContent=desc[k];
+}
+function anchor(){
+let n=+$('generation').value,s='';
+for(let i=0;i<=7;i++){
+let v=Math.min(100,2**(i+1)-1),h=v*1.25,x=12+i*41;
+s+='<rect x="'+x+'" y="'+(148-h)+'" width="29" height="'+h+'" rx="3" fill="'+(i<=n?'#33805a':'#e8e1d3')+'"/><text x="'+(x+14.5)+'" y="'+(140-h)+'" font-size="11" text-anchor="middle" fill="'+(i<=n?'#285d46':'#a69b89')+'">'+v+'</text><text x="'+(x+14.5)+'" y="165" font-size="11" text-anchor="middle">'+i+'</text>'}
+s+='<path d="M6 149H337" stroke="#958b7b"/><text x="170" y="183" text-anchor="middle" font-size="11">סבב לימוד</text>';
+$('generationV').textContent=n;$('anchorN').textContent=Math.min(100,2**(n+1)-1);$('anchorGraph').innerHTML=s
+}
+info(0);tension();possibilities();scenario(1);anchor();
+</script>
+</body>
+</html>

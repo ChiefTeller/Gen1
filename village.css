@@ -27,3 +27,19 @@
 #members td{font-size:12px}
 #members td:nth-child(5){max-width:74px;line-height:1.2}
 .actor.armed span{color:white;background:#a0241b}
+.fires{display:none}#field.danger .fires{display:block}
+.blaze{animation:flicker .52s ease-in-out infinite alternate;transform-origin:0 0}
+.fires g:nth-child(2)>.blaze{animation-delay:-.35s}
+@keyframes flicker{from{transform:scale(.98,.76) skewX(-5deg)}to{transform:scale(1.08,1) skewX(6deg)}}
+#field:has(#actors.still) .blaze{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.blaze{animation:none}}
+#fireAlert{background:#982f16;padding:6px;text-align:center;color:white;font-weight:bold;border-radius:10px;margin-bottom:8px}
+#profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,398px),1fr));align-items:start;gap:10px}
+.profile{margin:0;border-radius:14px;background:#edf4ef;padding:10px}
+.profile summary{color:#164b45;font-size:15px}
+.profile summary b{float:left;font-size:13px}
+.profile table{table-layout:fixed;font-size:14px;margin-top:10px}
+.profile caption{font-weight:bold}
+.profile th{font-size:12px;line-height:1.1;overflow-wrap:anywhere}
+.profile td{background:#fff}
+@media(max-width:490px){.profile{padding:7px}.profile summary{font-size:14px}.profile table{font-size:12px;border-spacing:2px}.profile th{font-size:11px;padding:4px 0}}

@@ -17,9 +17,9 @@ function relation(a,b){
 }
 const tau=(a,b)=>relation(a,b).t;
 function note(t){log.unshift(t);log.length=Math.min(log.length,5)}
-function adjust(a,message){
+function adjust(a,message,strength=.5){
  a.message=message;
- for(const e of a.edges)if(e)e.d=lerp(e.d,drValues[message],speed(a));
+ for(const e of a.edges)if(e)e.d=lerp(e.d,drValues[message],strength*Math.min(1,speed(a)));
 }
 function inform(a,amount){
  for(const e of a.edges)if(e)e.q=clamp(e.q+amount*speed(a))
@@ -79,12 +79,26 @@ function dialogue(){
  if((wasHidden&&!call.hidden)||(!choices.hidden&&near))requestAnimationFrame(()=>$('talk').scrollIntoView?.({block:'nearest'}));
  if(call.hidden)return;
  if(!council){
-  call.innerHTML='<strong>'+(tension>=critical?'⚠ מתח קריטי':'🔥 המתח בשבט גבוה')+' · לכנס את השבט?</strong>'+buttonSet({all:'לעשות שיחת שבט',few:'לקרוא לחצי שבט'});return
+  call.innerHTML='<strong>'+(tension>critical+1e-10?'⚠ מתח קריטי':'🔥 המתח בשבט גבוה')+' · לכנס את השבט?</strong>'+buttonSet({all:'לעשות שיחת שבט',few:'לקרוא לחצי שבט'});return
  }
  const half=council.group.length===4,second=!!council.food;
  const options=second?{...identity}:{...meals};
  if(half)Object.assign(options,second?{blameD:'מי שלא באו אשמים בפילוג. הם לא חלק מאיתנו'}:{blameQ:'מי שלא באו גנבו את האוכל'});
  call.innerHTML='<strong>'+(second?'2 מתוך 2 · מה מחבר אותנו?':'1 מתוך 2 · מה נגיד על האוכל?')+'</strong>'+buttonSet({...options,cancel:'ביטול'});
+}
+function perceptionTables(){
+ const host=$('profiles');
+ if(!host.childElementCount){
+  host.innerHTML=people.map(a=>'<details id="profile'+a.i+'" class="profile"><summary>'+names[a.i]+' · תפיסה '+num(a.p)+'<b id="load'+a.i+'"></b></summary><table><caption>איך '+names[a.i]+' רואה את האחרים</caption><thead><tr><th>כלפי</th><th>תפיסה של האחר</th><th>QI</th><th>DR</th><th>מתח</th><th>מתח חזרה</th></tr></thead><tbody id="view'+a.i+'"></tbody></table></details>').join('')
+ }
+ for(const a of people){
+  $('load'+a.i).textContent='מתח '+num(a.t)+(a.armed?' · קריסה':'');
+  $('view'+a.i).innerHTML=othersOf(a).map(b=>{
+   const {q,d,t}=relation(a,b);
+   const cell=v=>'<td style="background:hsl('+Math.round(142-139*v)+' 80% 80%)">'+num(v)+'</td>';
+   return '<tr><th>'+names[b.i]+'</th><td>'+num(b.p)+'</td><td><bdi>'+num(q)+'</bdi></td><td>'+num(d)+'</td>'+cell(t)+cell(tau(b,a))+'</tr>'
+  }).join('')
+ }
 }
 function update(){
  measure();
@@ -97,10 +111,13 @@ function update(){
  const ill=people.filter(a=>a.carrier).length;
  $('members').innerHTML='<tr><th>שם</th><th title="Perception">תפיסה</th><th>QI</th><th>DR</th><th>מצב</th><th>מתח</th></tr>'+people.map((a,i)=>{
   const state=[a.armed?'קריסה':'',a.carrier?'שקר':'',a.version?(a.message==='apart'||a.message==='blameD'?'פיצול':'יחד'):''].filter(Boolean).join(' · ')||'רגיל';
-  return '<tr><td>'+(i?'<button data-person="'+i+'">'+names[i]+'</button>':'אני')+'</td><td>'+num(a.p)+'</td><td><bdi>'+num(a.q)+'</bdi></td><td>'+num(a.d)+'</td><td class="'+(a.carrier||a.armed?'hot':'cool')+'">'+state+'</td><td>'+num(a.t)+'</td></tr>'
+  return '<tr><td>'+(i?'<button data-person="'+i+'">'+names[i]+'</button>':'אני')+'</td><td><button data-profile="'+i+'" aria-label="טבלת התפיסה של '+names[i]+'">'+num(a.p)+'</button></td><td><bdi>'+num(a.q)+'</bdi></td><td>'+num(a.d)+'</td><td class="'+(a.carrier||a.armed?'hot':'cool')+'">'+state+'</td><td>'+num(a.t)+'</td></tr>'
  }).join('');
  $('arms').textContent='קריסה · '+people.filter(a=>a.armed).length+'/8   |   מפגשים עם חנית · '+shocks;
- $('field').classList.toggle('danger',tension>=critical);
+ perceptionTables();
+ const burning=tension>critical+1e-10;
+ $('field').classList.toggle('danger',burning);
+ $('fireAlert').hidden=!burning;
  $('total').textContent=tension.toFixed(3);$('mine').textContent=num(people[0].q);$('mydr').textContent=num(people[0].d);$('infect').textContent=ill+'/8';$('spread').textContent=infections;
  const stolen=Math.round(97*tension);
  $('grain').style.width=$('food').textContent=(100-stolen)+'%';
@@ -122,7 +139,12 @@ function showPair(){
  }).join('<br>')
 }
 $('matrix').onclick=e=>{if(e.target.dataset.link){pair=e.target.dataset.link.split(',');showPair()}};
-$('members').onclick=e=>{if(e.target.dataset.person)follow(+e.target.dataset.person)};
+$('members').onclick=e=>{if(e.target.dataset.person)follow(+e.target.dataset.person);
+ const id=e.target.dataset.profile;
+ if(id!==undefined){
+  const panel=$('profile'+id);
+  panel.open=true;panel.scrollIntoView({block:'center'});panel.querySelector('summary').focus({preventScroll:true})
+ }};
 function identify(group,action){
  sequence++;
  for(const a of group){adjust(a,action);a.version=sequence}
@@ -138,11 +160,11 @@ function say(action){
   }else{
 
    for(const a of group){
-    inform(a,({truth:.4,half:-.1,lie:-.7})[action]);
+    inform(a,({truth:.20,half:-.05,lie:-.35})[action]);
     if(action!=='half')a.carrier=action==='lie';
    }
   }
-  for(const a of group){a.cool=clock+.45;a.goal=null}
+  for(const a of group){a.cool=clock+10;a.goal=null}
   note('אמרתי ל'+names[b.i]+' ״'+(identity[action]||({truth:'יש מספיק אוכל לכולם',half:'חלק מהמדפים ריקים',lie:'האוכל נגמר'})[action])+'״');
   pair=[0,b.i];
  }
@@ -159,7 +181,7 @@ function gather(size){
 }
 function release(){
  $('field').classList.toggle('assembly',false);
- people.forEach((a,i)=>{[a.x,a.y]=council.positions[i];a.goal=null;a.lock=!!i&&dist(a,people[0])<90;a.cool=clock+1});
+ people.forEach((a,i)=>{[a.x,a.y]=council.positions[i];a.goal=null;a.lock=!!i&&dist(a,people[0])<90;if(council.plans)a.cool=clock+10});
  council=null;quietUntil=clock+2;update()
 }
 function address(action){
@@ -206,6 +228,21 @@ function address(action){
    }
    for(const r of row)r.end=at(r,hi);
   }
+  // Limit both the per-axis change and the personal mean change to half the old response.
+  if(qBad===dBad){
+   const halfway=(goal+a.t)/2;
+   let lo=0,hi=.5;
+   for(let j=0;j<36;j++){
+    const f=(lo+hi)/2;
+    const mean=row.reduce((v,r)=>v+lerp(r.d,r.end.d,f)*(1-lerp(r.q,r.end.q,f))/2,0)/7;
+    if(qBad?mean>=halfway:mean<=halfway)hi=f;else lo=f
+   }
+   for(const r of row){
+    r.end.q=lerp(r.q,r.end.q,lo);r.end.d=lerp(r.d,r.end.d,lo)
+   }
+  }else for(const r of row){
+   r.end.q=lerp(r.q,r.end.q,.5);r.end.d=lerp(r.d,r.end.d,.5)
+  }
   return {a,row,duration:1+2.5*a.p,from:a.t}
  });
  council.action=action;
@@ -247,21 +284,47 @@ function move(a,to,speed){
  let d=dist(a,to);if(!d)return;
  let f=Math.min(1,speed/d);a.x=Math.max(43,Math.min(757,a.x+(to.x-a.x)*f));a.y=Math.max(58,Math.min(447,a.y+(to.y-a.y)*f))
 }
-// A single cooldown for each unordered pair prevents double counting when both carry weapons.
-function armedContacts(){
- let changed=false;
- for(const a of people)for(const b of people){
-  if(a.i>=b.i||!(a.armed||b.armed)||dist(a,b)>88)continue;
-  if(clock+1e-9<(a.edges[b.i].next??0))continue;
+// Both directions use the pre-contact state. A repeated message reinforces more gently.
+const ready=a=>clock+1e-9>=a.cool;
+const fresh=(a,b)=>(a.carrier&&!b.carrier)||a.version>b.version;
+function exchange(a,b){
+ if(!ready(a)||!ready(b)||a===b||dist(a,b)>88)return false;
+ const armed=a.armed||b.armed;
+ const social=a.i!==0&&b.i!==0;
+ if(!armed&&!(social&&(a.carrier||b.carrier||a.version||b.version)))return false;
+ const labels=[];
+ if(social){
+  const repeatLie=a.carrier&&b.carrier;
+  if(repeatLie||a.carrier||b.carrier){
+   if(repeatLie){inform(a,-.10);inform(b,-.10)}
+   else{
+    const listener=a.carrier?b:a;
+    listener.carrier=true;inform(listener,-.425)
+   }
+   labels.push(repeatLie?'חיזוק שקר':'העברת שקר')
+  }
+  if(a.version||b.version){
+   const [sender,receiver]=a.version>=b.version?[a,b]:[b,a];
+   const repeated=sender.message===receiver.message;
+   if(repeated){adjust(sender,sender.message,.12);adjust(receiver,sender.message,.12)}
+   else adjust(receiver,sender.message);
+   receiver.version=sender.version;
+   labels.push((repeated?'חיזוק ':'העברת ')+(['apart','blameD'].includes(sender.message)?'פיצול':'שייכות'))
+  }
+  if(labels.length)infections++;
+ }
+ if(armed){
   for(const [u,v] of [[a,b],[b,a]]){
    const e=u.edges[v.i];
-   e.q=clamp(e.q-.42*speed(u));e.d=Math.min(1,e.d+.19*speed(u));
-   e.next=clock+5
+   e.q=clamp(e.q-.21*speed(u));e.d=Math.min(1,e.d+.095*speed(u))
   }
-  shocks++;changed=true;pair=[a.i,b.i];
-  note('מפגש עם חנית · '+names[a.i]+' ו'+names[b.i]+' · המתח בשני הכיוונים '+num(tau(a,b))+' / '+num(tau(b,a)));
+  shocks++;labels.push('מפגש עם חנית')
  }
- return changed
+ a.cool=b.cool=clock+10;
+ a.goal=b.goal=null;
+ pair=[a.i,b.i];
+ note(names[a.i]+' ו'+names[b.i]+' · '+labels.join(' · '));
+ return true
 }
 function tick(dt){
  clock+=dt;
@@ -270,33 +333,20 @@ function tick(dt){
  if(x||y)move(me,{x:me.x+x*100,y:me.y+y*100},dt*240);
  else if(target){move(me,target,dt*245);if(!target.i&&dist(me,target)<3)target=null}
  const others=people.slice(1);
- const canSpread=(a,b)=>(a.carrier&&!b.carrier)||a.version>b.version;
+ const canSpread=(a,b)=>a.armed||b.armed||a.carrier||b.carrier||a.version||b.version;
  for(const a of others){
   if(a.lock&&dist(me,a)>105)a.lock=false;
-  const next=others.filter(b=>b!==a&&canSpread(a,b)&&b.cool<=clock).sort((b,c)=>dist(a,b)-dist(a,c))[0];
-  if(next&&a.cool<=clock)a.goal=next;
+  const next=others.filter(b=>b!==a&&canSpread(a,b)&&ready(b)).sort((b,c)=>Number(fresh(a,c))-Number(fresh(a,b))||dist(a,b)-dist(a,c))[0];
+  if(next&&ready(a))a.goal=next;
   else if(!a.goal||a.goal.i||dist(a,a.goal)<6||clock>a.until){
    a.goal={x:55+Math.random()*690,y:65+Math.random()*370};a.until=clock+2+Math.random()*2;
   }
   move(a,a.goal,dt*(a.goal.i?135:48));
  }
  let changed=false;
- for(const a of others){
-  if(a.cool>clock)continue;
-  for(const b of others){
-   if(a===b||b.cool>clock||dist(a,b)>84||!canSpread(a,b))continue;
-   const messages=[];
-   if(a.carrier&&!b.carrier){
-    b.carrier=true;inform(b,-.85);messages.push('שקר');
-   }
-   if(a.version>b.version){
-    adjust(b,a.message);b.version=a.version;messages.push(a.message==='apart'||a.message==='blameD'?'פיצול':'שייכות')
-   }
-   infections++;a.cool=b.cool=clock+.75;
-   note(messages.join(' ו')+' · מ'+names[a.i]+' ל'+names[b.i]);pair=[a.i,b.i];changed=true;break
-  }
+ for(const a of people)for(const b of people){
+  if(a.i<b.i&&exchange(a,b))changed=true
  }
- if(armedContacts())changed=true;
  const candidate=others.filter(a=>!a.lock&&dist(a,me)<76&&(target?.i?a===target:clock>=quietUntil&&(x||y||target))).sort((a,b)=>dist(a,me)-dist(b,me))[0];
  if(candidate){near=candidate;keys={};target=null;changed=true}
  if(changed)update();else paint()

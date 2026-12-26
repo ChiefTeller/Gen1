@@ -4,7 +4,9 @@ const starts=[[400,390],[220,300],[580,300],[330,150],[475,130],[135,150],[670,1
 const colors=['#ffe460','#f47c55','#758ef2','#c374dc','#48bdad','#f394ac','#c8de67','#fff7d9'];
 const clamp=q=>Math.min(1,Math.max(-1,q));
 const num=q=>q.toFixed(2), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const crisis=.55,critical=.85;
+const crisis=.55,critical=.85,interval=7;
+let attacks,strokes;
+const aggressive=a=>a.t>=critical-1e-10;
 let people,near,target,paused,clock,infections,log,keys={},pair,spoken,won,prior;
 let council,topic,sequence,tension,quietUntil,shocks;
 const perception=[.50,.10,.90,.35,.65,.20,.80,.45];
@@ -50,11 +52,11 @@ function avatar(i){
  return '<svg viewBox="0 0 26 32"><ellipse cx="13" cy="29" rx="12" ry="3" fill="#22573c55"/><path d="M6 21H20V30H15V26H11V30H6Z" fill="#392f35"/><path d="M3 16H23V23H3" fill="'+colors[i]+'"/><rect x="5" y="5" width="16" height="12" fill="'+(i%3?'#ffbf8e':'#dc925d')+'"/><path fill="'+hair+'" d="M4 13V5H7V3H19V5H22V11H19V8H10V10H7V13Z"/><path d="M10 11H12V14H10ZM16 11H18V14H16Z" fill="#291e26"/>'+(i?'':'<path fill="#ffdc4f" stroke="#735021" d="M5 5L3-3 9 0 13-5 17 0 23-3 21 5Z"/>')+'</svg><span>'+names[i]+'</span>';
 }
 function start(){
- council=null;topic=sequence=quietUntil=0;shocks=0;clock=0;infections=0;near=target=pair=null;paused=won=false;keys={};spoken=new Set();log=['יש מספיק מזון לכולם. מה תספרו לשבט?'];prior=null;
- $('field').classList.toggle('assembly',false);$('actors').replaceChildren();
+ council=null;topic=sequence=quietUntil=0;shocks=attacks=0;strokes=[];clock=0;infections=0;near=target=pair=null;paused=won=false;keys={};spoken=new Set();log=['יש מספיק מזון לכולם. מה תספרו לשבט?'];prior=null;
+ $('strikes').innerHTML='';$('field').classList.toggle('assembly',false);$('actors').replaceChildren();
  people=starts.map(([x,y],i)=>{
   const node=document.createElement('button');node.className='actor';node.innerHTML=avatar(i);node.setAttribute('aria-label',names[i]);node.onclick=e=>{e.stopPropagation();if(i)follow(i)};
-  $('actors').append(node);return {i,x,y,node,p:perception[i],edges:names.map((_,j)=>i===j?null:{q:.6,d:.5}),armed:false,version:0,stamp:0,kind:null,carrier:false,goal:null,lock:false,cool:0}
+  $('actors').append(node);return {i,x,y,node,p:perception[i],edges:names.map((_,j)=>i===j?null:{q:.6,d:.5}),armed:false,version:0,stamp:0,kind:null,carrier:false,goal:null,lock:false,cool:0,nextStrike:0,hitUntil:0}
  });
  $('report').textContent='';update();
 }
@@ -62,8 +64,12 @@ function follow(i){if(!near&&!paused&&!council){target=people[i];target.lock=fal
 function paint(){
  for(const a of people){
   a.node.style.left=a.x/8+'%';a.node.style.top=a.y/5+'%';a.node.style.zIndex=Math.round(a.y);
-  a.node.className='actor'+(!a.i?' me':'')+(a.carrier?' red':'')+(a===near||a===target?' selected':'')+
+  a.node.className='actor'+(a.hitUntil>clock?' struck':'')+(!a.i?' me':'')+(a.carrier?' red':'')+(a===near||a===target?' selected':'')+
     (a.version?(a.message==='apart'||a.message==='blameD'?' split':' union'):'')+(a.armed?' armed':'')+(council&&!council.group.includes(a)?' absent':'');
+ }
+ if(strokes.length){
+  strokes=strokes.filter(s=>s.until>clock);
+  $('strikes').innerHTML=strokes.map(({a,b})=>'<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#b53319" stroke-width="5" stroke-dasharray="9 4"/><circle cx="'+b.x+'" cy="'+b.y+'" r="36" fill="none" stroke="#ffed97" stroke-width="6"/>').join('')
  }
  $('veil').style.zIndex=600;
 }
@@ -122,10 +128,10 @@ function update(){
 
  const ill=people.filter(a=>a.carrier).length;
  $('members').innerHTML='<tr><th>שם</th><th title="Perception">תפיסה</th><th>QI</th><th>DR</th><th>מסר ומצב</th><th>פנימי</th></tr>'+people.map((a,i)=>{
-  const state=[a.armed?'קריסה':'',reports[a.kind]||'',a.version?(a.message==='apart'||a.message==='blameD'?'פיצול':'יחד'):''].filter(Boolean).join(' · ')||'רגיל';
+  const state=[aggressive(a)?'תוקף':a.armed?'קריסה':'',reports[a.kind]||'',a.version?(a.message==='apart'||a.message==='blameD'?'פיצול':'יחד'):''].filter(Boolean).join(' · ')||'רגיל';
   return '<tr><td>'+(i?'<button data-person="'+i+'">'+names[i]+'</button>':'אני')+'</td><td><button data-profile="'+i+'" aria-label="טבלת התפיסה של '+names[i]+'">'+num(a.p)+'</button></td><td><bdi>'+num(a.q)+'</bdi></td><td>'+num(a.d)+'</td><td class="'+(a.carrier||a.armed?'hot':'cool')+'">'+state+'</td><td>'+num(a.t)+'</td></tr>'
  }).join('');
- $('arms').textContent='קריסה · '+people.filter(a=>a.armed).length+'/8   |   מפגשים עם חנית · '+shocks;
+ $('arms').textContent='קריסה · '+people.filter(a=>a.armed).length+'/8   |   מפגשים עם חנית · '+shocks+' | תקיפות · '+attacks;
  perceptionTables();
  const burning=tension>critical+1e-10;
  $('field').classList.toggle('danger',burning);
@@ -179,7 +185,7 @@ function say(action){
     remember(a,action,stamp);
    }
   }
-  for(const a of group){a.cool=clock+10;a.goal=null}
+  for(const a of group){a.cool=clock+interval;a.goal=null}
   note('אמרתי ל'+names[b.i]+' ״'+(identity[action]||({truth:'יש מספיק אוכל לכולם',half:'חלק מהמדפים ריקים',lie:'האוכל נגמר'})[action])+'״');
   pair=[0,b.i];
  }
@@ -196,7 +202,7 @@ function gather(size){
 }
 function release(){
  $('field').classList.toggle('assembly',false);
- people.forEach((a,i)=>{[a.x,a.y]=council.positions[i];a.goal=null;a.lock=!!i&&dist(a,people[0])<90;if(council.plans)a.cool=clock+10});
+ people.forEach((a,i)=>{[a.x,a.y]=council.positions[i];a.goal=null;a.lock=!!i&&dist(a,people[0])<90;if(council.plans)a.cool=clock+interval});
  council=null;quietUntil=clock+2;update()
 }
 function address(action){
@@ -271,6 +277,11 @@ function address(action){
     if(qBad?meanAt(m)>=target:meanAt(m)<=target)right=m;else left=m
    }
    for(const r of row){r.end.q=lerp(r.q,r.end.q,left);r.end.d=lerp(r.d,r.end.d,left)}
+  }
+  // Amplify adverse council deltas only, after applying perception and group weights.
+  for(const r of row){
+   if(qBad)r.end.q=clamp(r.q+1.5*(r.end.q-r.q));
+   if(dBad)r.end.d=Math.min(1,r.d+1.5*(r.end.d-r.d))
   }
   return {a,row,duration:1+2.5*a.p,from:a.t}
  });
@@ -359,11 +370,31 @@ function exchange(a,b){
   }
   shocks++;labels.push('מפגש עם חנית')
  }
- a.cool=b.cool=clock+10;
+ a.cool=b.cool=clock+interval;
  a.goal=b.goal=null;
  pair=[a.i,b.i];
  note(names[a.i]+' ו'+names[b.i]+' · '+labels.join(' · ')+' · מתח משותף בתחילת המפגש '+shared(a,b).toFixed(3));
  return true
+}
+function strike(){
+ // Use one snapshot so an attack cannot trigger a chain within the same frame.
+ const due=people.filter(a=>aggressive(a)&&clock+1e-9>=a.nextStrike);
+ for(const a of due){
+  const b=othersOf(a).sort((u,v)=>dist(a,u)-dist(a,v))[0];
+  a.nextStrike=clock+interval;
+  const edges=b.edges.filter(Boolean);
+  let gain=0;
+  for(const e of edges){
+   const old=e.d;
+   e.d=Math.min(1,old+.1);
+   gain+=e.d-old
+  }
+  b.hitUntil=clock+.8;
+  strokes.push({a,b,until:b.hitUntil});
+  attacks++;pair=[a.i,b.i];
+  note('תקיפה · '+names[a.i]+' נגד '+names[b.i]+' · עלייה בקיטוב של '+names[b.i]+' ב־'+(gain/7).toFixed(3))
+ }
+ return due.length>0
 }
 function tick(dt){
  clock+=dt;
@@ -386,6 +417,8 @@ function tick(dt){
  for(const a of people)for(const b of people){
   if(a.i<b.i&&exchange(a,b))changed=true
  }
+ if(changed)measure();
+ if(strike())changed=true;
  const candidate=others.filter(a=>!a.lock&&dist(a,me)<76&&(target?.i?a===target:clock>=quietUntil&&(x||y||target))).sort((a,b)=>dist(a,me)-dist(b,me))[0];
  if(candidate){near=candidate;keys={};target=null;changed=true}
  if(changed)update();else paint()

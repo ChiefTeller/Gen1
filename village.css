@@ -21,3 +21,9 @@
 #field.danger{box-shadow:inset 0 0 0 4px #c74d2e;outline:3px solid #c74d2e}
 #talk{scroll-margin:10px}#members td{font-size:13px}
 @media(max-width:600px){.stats{font-size:11px}.stats b{font-size:16px}.pantry{font-size:13px;gap:6px}.title button{min-height:32px}.title h1{font-size:23px}#field{aspect-ratio:1.25}#choices button{max-width:100%}#council button{font-size:14px;padding:7px}}
+#arms,#report{font-size:14px;color:#875120;font-weight:bold;line-height:1.45}
+#report:not(:empty){background:#f9f1dd;padding:8px;border-radius:10px;margin-bottom:6px}
+#members th{font-size:12px;padding:4px 1px}
+#members td{font-size:12px}
+#members td:nth-child(5){max-width:74px;line-height:1.2}
+.actor.armed span{color:white;background:#a0241b}

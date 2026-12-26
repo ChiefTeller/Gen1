@@ -1,0 +1,111 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>זוגא • ישראל | יחסים ומתח</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:clamp(12px,3vw,36px);background:#091521;color:#edf6ff;font:16px/1.55 Arial}h1,h2,p{margin:.45em 0}h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1px}small,p,summary{color:#b5c9dc}a,b,small{color:#68e1c8}button,select,input{background:#192e42;color:white;border:1px solid #395268;border-radius:9px;padding:9px;font:inherit;max-width:100%}button,summary,select{cursor:pointer}button:hover,button:focus{outline:2px solid white}.on{background:#68e1c8;color:#08202b;font-weight:bold}nav,.flex{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:15px 0}section,details{background:#102235;padding:clamp(12px,2vw,24px);border:1px solid #253c52;border-radius:16px;margin:14px 0}.scroll{overflow:auto}table{border-spacing:3px;width:100%;white-space:nowrap;font-size:14px}th{color:#c1d5ea;font-weight:normal}th:first-child{position:sticky;right:0;background:#102235;text-align:right;padding-left:7px;z-index:1}td{text-align:center;background:#162c40;color:#8499ad;border-radius:6px;min-width:46px;height:37px}td button{width:100%;height:100%;border:0;background:none;color:inherit;padding:4px;font-weight:bold}td button:hover,td button:focus{outline-offset:-2px}.pick{box-shadow:inset 0 0 0 2px white}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.cards div{background:#192f45;border-radius:10px;padding:11px}.cards strong{display:block;font-size:20px;color:#ffc681}input{width:90px;direction:ltr}.bar{height:8px;background:#203a50;border-radius:8px;margin:5px 0 11px}.bar i{display:block;border-radius:8px;height:100%;background:#67d9c4}.warn{color:#ffc681}summary{font-weight:bold}svg{max-width:100%}label{display:inline-grid;gap:3px}
+</style>
+<small>ZUGA &nbsp; / &nbsp; ISRAEL &nbsp; • &nbsp; 2023–2026</small>
+<h1>מטריצת היחסים והמתח בישראל</h1>
+<p>11 גורמים · 55 זוגות · 110 כיוונים אפשריים בכל תקופה</p>
+<nav id="tabs"></nav><main id="main"></main>
+<details open><summary>מי מיוצג במטריצה?</summary>
+<p>ימין (מסורתיים) ושמאל (ליברלים) הם שמות העבודה המבוקשים. הסקר מזהה ימין ושמאל בקרב יהודים לפי מחנה פוליטי, ללא סינון למסורתיים או לליברלים. חרדים לפי הגדרה דתית. מוסלמים ערבים, נוצרים ודרוזים לפי הפילוח הדתי במדגם הערבי. התנחלויות מיוצגות כאן באמצעות התושבים. לבדואים ולתושבי ההתנחלויות אין פילוח נפרד בנתונים שהוזנו. זהויות חופפות, ולכן אין לסכום את הקבוצות כאילו הן מדגם מייצג.</p>
+<p>המחוקקת מיוצגת בכנסת, המבצעת בממשלה והשופטת בבית המשפט העליון. אמון במוסד מסוים עשוי להיות שונה מאמון ברשות כולה. התוצאות תיאוריות, ללא מבחני מובהקות או תיקון לגודל תת־המדגם.</p></details>
+<details><summary>מקורות ושיטת עבודה</summary>
+<p>המכון הישראלי לדמוקרטיה · <a href="https://www.idi.org.il/media/30229/the-israeli-democracy-index-2025-hebrew.pdf#page=59" target="_blank">מדד 2025</a> עמ׳ 58–59, 67–70, כולל נתוני 2023–2024. <a href="https://www.idi.org.il/articles/67890" target="_blank">מדד 2026</a> פרק אמון במוסדות, הגל הראשי. הכיסוי מוגבל לערכים שאותרו. אין השלמה בין שנים. הנקודה · מסמנת מידע חסר והקו מתייחס לאלכסון.</p>
+<p>מודל זוגא מנורמל עם תקרת מתח 1. החישוב הכיווני, מדד מרחק האמון והצירוף המערכתי הם הצעות מחקריות. אין כיול אמפירי הממיר אמון לאיכות מידע או לנבדלות. ניתוח שינוי מחייב יחידות ושאלות בנות השוואה. לחקר העתקת מתח יידרשו מדידות חוזרות והסברים חלופיים.</p></details>
+<script>
+const names=['ימין','שמאל','ערבים מוסלמים','נוצרים','חרדים','תושבי התנחלויות','דרוזים','בדואים','מחוקקת','מבצעת','שופטת'],short=['ימין','שמאל','מוסלמים','נוצרים','חרדים','התנחלויות','דרוזים','בדואים','כנסת','ממשלה','עליון'],ids=names.map((_,i)=>i),years=[2023,2024,2025,2026],data=[
+{0:[32,43,26],1:[7,4,80],4:[37.5,49,11]},
+{0:[18,28,21],1:[3,1,80],4:[13,24,7]},
+{0:[23,34,21.5],1:[4,3,83],2:[18,18,38],3:[9.5,13,37],4:[34.5,45,3],6:[19,29,61]},
+{0:[null,39,22],1:[null,3,85],4:[null,35,4]}]
+let mode=0,y=2,i=4,j=10,phase=0,D=[{},{}],demo=false
+const $=s=>document.getElementById(s),fmt=v=>v==null?'·':+v.toFixed(2),pair=(a,b)=>names[a]+' מול '+names[b],arrow=(a,b)=>names[a]+' ← '+names[b],get=(t,a,b)=>data[t][a]?.[b-8],key=(a,b)=>a+'_'+b
+function gap(t,a,b){let u=data[t][a],v=data[t][b];if(!u||!v||[...u,...v].includes(null))return;return u.reduce((s,x,k)=>s+Math.abs(x-v[k]),0)/3}
+function tau(t,a,b){let r=D[t][key(a,b)];if(r)return 50*r[0]*(1-r[1])}
+function val(t,a,b){return [get,gap,tau][mode](t,a,b)}
+function cards(arr){return '<div class=cards>'+arr.map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')+'</div>'}
+function heat(v){return v==null?'':('background:hsl('+(mode?36-v*.27:176+v*.2)+' 72% '+(87-Math.min(1,v/(mode==1?50:100))*54)+'%);color:'+(v>(mode==1?34:68)?'white':'#0a1c28'))}
+function grid(rows,cols,t){return '<div class=scroll><table><tr><th>שורה / יעד</th>'+cols.map(b=>'<th>'+short[b]+'</th>').join('')+'</tr>'+rows.map(a=>'<tr><th>'+names[a]+'</th>'+cols.map(b=>{let v=val(t,a,b);return a==b?'<td>—</td>':'<td class="'+(i==a&&j==b?'pick':'')+'" style="'+heat(v)+'"><button title="'+pair(a,b)+'" onclick="choose('+a+','+b+')">'+fmt(v)+(mode==0&&v!=null?'%':'')+'</button></td>'}).join('')+'</tr>').join('')+'</table></div>'}
+function choose(a,b){i=a;j=b;render();$('detail').scrollIntoView({block:'nearest'})}
+function change(m){mode=m;i=4;j=m==1?1:10;render()}
+function trendView(){let vs=years.map((_,t)=>val(t,i,j)),obs=vs.filter(x=>x!=null),avg=obs.reduce((a,b)=>a+b,0)/obs.length
+return '<section id=detail><h2>'+pair(i,j)+'</h2>'+years.map((yr,k)=>yr+' &nbsp; <b>'+fmt(vs[k])+(vs[k]!=null&&!mode?'%':'')+'</b><div class=bar><i style="width:'+(vs[k]||0)+'%"></i></div>').join('')+(obs.length>=3?cards([['חצי טווח נצפה',fmt((Math.max(...obs)-Math.min(...obs))/2)],['סטיית תקן תיאורית',fmt(Math.sqrt(obs.reduce((s,v)=>s+(v-avg)**2,0)/obs.length))],['שנים עם נתונים',obs.length]])+'<p>בנקודות אחוז. חצי הטווח הוא אומדן תיאורי למשרעת מקומית. אין די תצפיות כדי להסיק מחזוריות.</p>':'<p>פחות משלוש מדידות. אין אומדן לתנודתיות.</p>')+'</section>'}
+function render(){
+$('tabs').innerHTML=['אמון במוסדות','פערי אמון בין קבוצות','מעבדת מתח 11×11','לוח מערכתי'].map((s,m)=>'<button class="'+(mode==m?'on':'')+'" onclick="change('+m+')">'+s+'</button>').join('')
+if(mode==3)return dash();if(mode==2)return lab()
+let rows=ids.slice(0,8),cols=mode?rows:[8,9,10],list=[]
+for(let a of rows)for(let b of cols)if(a<b&&val(y,a,b)!=null)list.push([val(y,a,b),a,b])
+list.sort((a,b)=>b[0]-a[0]);let extreme=l=>l?pair(l[1],l[2])+' · '+fmt(l[0])+(mode?'':'%'):'אין נתונים'
+$('main').innerHTML='<section><div class=flex>'+years.map((n,t)=>'<button class="'+(t==y?'on':'')+'" onclick="y='+t+';render()">'+n+'</button>').join('')+'</div><h2>'+(mode?'מרחק בין דפוסי האמון · נקודות אחוז':'שיעור נותני האמון · אחוזים')+'</h2><p>'+(mode?'ממוצע של שלושה פערים מוחלטים באמון בכנסת, בממשלה ובעליון, במשקל שווה. נדרשים שלושה ערכים בכל קבוצה. דמיון באמון אינו מלמד בהכרח על קרבה בין הקבוצות.':'כל שורה מייצגת משיבים וכל עמודה מוסד. מדד זה בוחן אמון בכיוון אחד בלבד.')+'</p>'+cards([['כיסוי',list.length+' מתוך '+(mode?28:24)],[mode?'הפער הגדול':'האמון הגבוה',extreme(list[0])],[mode?'הפער הקטן':'האמון הנמוך',extreme(list.at(-1))]])+'<p>בחרו תא לצפייה לאורך זמן · גוון כהה מציין ערך גבוה · נקודה מסמנת חוסר</p>'+grid(rows,cols,y)+'<br><button onclick="csv()">ייצוא הנתונים לכל השנים ↓</button></section>'+trendView()}
+function calc(t){let sum=0,w=0,n=0,top=-1,hot='—',asym=-1,ap='—',loads=ids.map(()=>[0,0])
+for(let a of ids)for(let b of ids){let v=tau(t,a,b),u=tau(t,b,a);if(v==null)continue
+let wt=D[t][key(a,b)][2];n++;w+=wt;sum+=v*wt;for(let h of [a,b]){loads[h][0]+=v;loads[h][1]++}
+if(v>top){top=v;hot=arrow(a,b)+' · '+fmt(v)}
+if(u!=null&&Math.abs(u-v)>asym){asym=Math.abs(u-v);ap=pair(a,b)+' · '+fmt(asym)}}
+return {avg:w?sum/w:null,n,hot,ap,loads}}
+function lab(){baseLab(); $('main').innerHTML+=simView()} function baseLab(){
+let t=phase,r=D[t][key(i,j)]||['','',1],c=calc(t),diff=[],s=[0,0],w=0
+for(let a of ids)for(let b of ids){let x=tau(0,a,b),z=tau(1,a,b);if(x==null||z==null)continue;let weight=D[0][key(a,b)][2];w+=weight;s[0]+=x*weight;s[1]+=z*weight;diff.push([z-x,arrow(a,b)])}
+diff.sort((a,b)=>b[0]-a[0])
+let up=diff[0],down=diff.at(-1)
+$('main').innerHTML='<section><h2>מודל מתח כיווני · 0 עד 100</h2><p class=warn>'+(demo?'הדגמה מלאכותית בלבד • הערכים נבחרו להמחשת החישוב ואין להם משמעות לגבי הקבוצות.':'תרחיש אישי • כל הערכים מוזנים כהנחות. נתוני האמון אינם מומרים אוטומטית למתח.')+'</p><div class=flex><button onclick="example()">הדגמה מלאכותית</button><button onclick="resetLab()">ניקוי התרחישים</button><button onclick="csv()">ייצוא שני המצבים ↓</button></div><div class=flex>'+['α · בסיס','β · שינוי'].map((l,k)=>'<button class="'+(t==k?'on':'')+'" onclick="phase='+k+';lab()">'+l+'</button>').join('')+'</div>'+cards([['כיסוי כיווני',c.n+' / 110'],['ממוצע משוקלל זמין',fmt(c.avg)],['מוקד מרבי',c.hot],['א־סימטריה מרבית',c.ap]])+'<p>בחרו כל תא לעריכה. השורה היא מקור ההערכה והעמודה היא היעד. בגלילה אופקית מוצגים כל הגורמים. · חסר</p>'+grid(ids,ids,t)+'</section><section id=detail><h2>'+names[i]+' כלפי '+names[j]+' · '+(t?'β':'α')+'</h2><b dir=ltr>100τ = 100 × DR × (1 − QI) / 2</b><form class=flex onsubmit="save(event)">'+['נבדלות DR','איכות מידע QI','משקל'].map((l,k)=>'<label>'+l+'<input type=number step=any required min="'+[0,-1,0.000001][k]+'" '+(k<2?'max=1':'')+' value="'+r[k]+'"></label>').join('')+'<button class=on>החלה</button></form><p>נבדלות בין 0 ל־1, איכות מידע בין מינוס 1 לפלוס 1, משקל חיובי. הכיוון ההפוך עצמאי.</p><div class=flex><button onclick="choose(j,i)">כיוון הפוך</button><button onclick="delete D[phase][key(i,j)];lab()">מחיקת תא</button></div></section><section><h2>תנועה בין המצבים</h2><p>רק כיוונים שהוזנו בשניהם, במשקלי הבסיס. כיסוי משותף של '+diff.length+' כיוונים.</p>'+s.map((v,k)=>(k?'β':'α')+' &nbsp; '+fmt(w?v/w:null)+'<div class=bar><i style="width:'+(w?v/w:0)+'%"></i></div>').join('')+cards([['עלייה מרבית',up?.[0]>0?up[1]+' · '+fmt(up[0]):'—'],['ירידה מרבית',down?.[0]<0?down[1]+' · '+fmt(down[0]):'—']])+'<p>שינוי בכיוונים מנוגדים מאפשר לבחון השערת העתקה. שתי נקודות אינן מוכיחות העתקה או מטוטלת מחזורית.</p></section><section><h2>עומס על כל גורם</h2><p>סכום ציוני המתח הנכנסים והיוצאים ללא משקולות. יש להשוות בזהירות כאשר הכיסוי שונה. א־סימטריה מחושבת כהפרש מוחלט בין שני הכיוונים של אותו זוג.</p>'+c.loads.map(([v,n],a)=>names[a]+' · <b>'+fmt(n?v:null)+'</b> ('+n+'/20)<div class=bar><i style="width:'+v/20+'%"></i></div>').join('')+'</section>'}
+function save(e){e.preventDefault();D[phase][key(i,j)]=Array.from(e.target.querySelectorAll('input'),x=>+x.value);lab()}
+function resetLab(){if(!confirm('למחוק את כל ערכי המעבדה?'))return false;D=[{},{}];demo=false;lab();return true}
+function example(){if(D.some(x=>Object.keys(x).length)&&!resetLab())return;demo=true;phase=1;for(let t of [0,1])for(let a of ids)for(let b of ids)if(a!=b)D[t][key(a,b)]=[.5,0,1];D[1]['0_1']=[.5,.8,1];D[1]['0_2']=[.5,-.6,1];i=0;j=1;lab()}
+function csv(){let out=[['שכבה','תקופה','מקור','יעד','ערך','DR','QI','משקל']];for(let t=0;t<(mode==2?2:4);t++)for(let a of ids)for(let b of ids)if(a!=b){let v=val(t,a,b);if(mode!=2&&v==null)continue;out.push([['אמון באחוזים','מרחק בנקודות אחוז',demo?'מלאכותי':'הנחה'][mode],mode==2?'αβ'[t]:years[t],names[a],names[b],v??'',...(mode==2?D[t][key(a,b)]||[]:[])])}let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\uFEFF'+out.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));link.download='Zuga-'+mode+'.csv';link.click()}
+let focusId=1,endYear=3,scope=0,labActor=0
+const mean=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null
+const signed=x=>x==null?'—':(x>0?'+':'')+fmt(x)
+function selectActor(f,fn){return '<select aria-label="בחירת גורם" onchange="'+fn+'">'+ids.map(a=>'<option value="'+a+'" '+(a==f?'selected':'')+'>'+names[a]+'</option>').join('')+'</select>'}
+function links(t,group,inst){
+let rows=[]
+for(let a of group)for(let b of group)if(a<b)for(let k of inst){
+let x=get(t,a,k),z=get(t,b,k);if(x!=null&&z!=null)rows.push({a,b,k,v:Math.abs(x-z),x:x-z})}
+return rows}
+function avg(rows){return mean(rows.map(r=>r.v))}
+function byActor(rows,f){return rows.filter(r=>[r.a,r.b,r.k].includes(f))}
+function groupPairs(rows){let m={};for(let r of rows)(m[key(r.a,r.b)]??=[]).push(r)
+return Object.values(m).map(rs=>({...rs[0],v:avg(rs),peak:rs.slice().sort((a,b)=>b.v-a.v)[0]})).sort((a,b)=>b.v-a.v)}
+function lineGraph(series,ticks,low,high){
+let X=k=>52+496*k/(ticks.length-1),Y=v=>188-150*(v-low)/(high-low)
+let s='<svg dir="ltr" role="img" aria-label="גרף שינוי לאורך זמן" viewBox="0 0 600 237" width="100%">'
+for(let v of [low,(low+high)/2,high])s+='<path stroke="'+(v==0?'#9bb5cc':'#375069')+'" d="M45 '+Y(v)+'H564"/><text x="38" y="'+(Y(v)+5)+'" text-anchor="end" fill="#bdcfe3" font-size="16">'+fmt(v)+'</text>'
+ticks.forEach((v,k)=>s+='<text x="'+X(k)+'" y="220" text-anchor="middle" fill="#bfd2e5" font-size="17">'+v+'</text>')
+series.forEach(([title,vals,col],n)=>{vals.forEach((v,k)=>{if(v==null)return
+if(k&&vals[k-1]!=null)s+='<path fill="none" stroke="'+col+'" stroke-width="3" d="M'+X(k-1)+' '+Y(vals[k-1])+'L'+X(k)+' '+Y(v)+'"/>'
+s+='<circle fill="'+col+'" cx="'+X(k)+'" cy="'+Y(v)+'" r="5"/><text text-anchor="middle" font-size="17" fill="'+col+'" x="'+X(k)+'" y="'+(Y(v)+(n?21:-11))+'">'+fmt(v)+'</text>'})})
+return '<div class=flex>'+series.map(([l,v,c])=>'<strong style="color:'+c+'">● '+l+'</strong>').join(' &nbsp; ')+'</div>'+s+'</svg>'}
+function tableOf(labels,rs){return '<div class=scroll><table><tr>'+labels.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rs.map(row=>'<tr>'+row.map((v,n)=>n?'<td style="color:#e2f0ff;padding:5px">'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+function barRow(title,v,cap=100){return title+' &nbsp; <b>'+fmt(v)+'</b><div class=bar><i style="width:'+100*v/cap+'%"></i></div>'}
+function dash(){
+let gs=[0,1,2,3,4,6],ks=[8,9,10],f=focusId,R=links(2,gs,ks),all=avg(R),pp=groupPairs(R)
+let stats=ids.map(a=>{let r=byActor(R,a),other=R.filter(x=>!r.includes(x));return {a,n:r.length,sum:r.length?r.reduce((s,x)=>s+x.v,0):null,m:avg(r),d:r.length?all-avg(other):null}})
+let lens=stats[f],subset=byActor(R,f),peaks=groupPairs(subset),best=peaks[0]
+let out='<section><small>01 &nbsp; / &nbsp; תמונת מצב מלאה יחסית • 2025</small><h2>איפה דפוסי האמון רחוקים זה מזה?</h2><p>מדד תיאורי בנקודות אחוז. בכל אחד משלושת המוסדות השווינו את שיעורי האמון של כל זוג מתוך שש קבוצות. לכל אחת מ־45 ההשוואות משקל שווה. זהו מדד עקיף לקיטוב באמון. לחישוב מתח זוגא לפי DR ו־QI עברו למעבדה.</p>'+cards([['ממוצע הפערים',fmt(all)],['הזוג המרוחק ביותר',pair(pp[0].a,pp[0].b)+' · '+fmt(pp[0].v)],['המוסד עם הפער הממוצע הגדול ביותר',short[10]+' · '+fmt(stats[10].m)]])+'</section>'
+out+='<section><div class=flex><h2>פרופיל גורם</h2>'+selectActor(f,'focusId=+this.value;dash()')+'</div>'
+if(best){out+=cards([['עומס מצטבר',fmt(lens.sum)],['פער ממוצע',fmt(lens.m)],['שינוי במדד עם הכללת הגורם','<bdi dir=ltr>'+signed(lens.d)+'</bdi>']])+'<p>כל פס מציג את הפער הממוצע מול קבוצה אחרת, או בין זוגות הקבוצות ביחס למוסד שנבחר.</p>'+peaks.map(r=>barRow(f<8?names[r.a==f?r.b:r.a]:pair(r.a,r.b),r.v)).join('')+'<p>בזוג המוביל כאן, הפער הגדול ביותר נמדד ביחס למוסד '+short[best.peak.k]+' • '+best.peak.v+' נקודות אחוז.</p>'}else out+='<p>אין פילוח נפרד לגורם הזה בסדרה שנאספה. הוא זמין במעבדת התרחישים.</p>'
+out+='</section><section><h2>עומס ורגישות המדד לכל גורם</h2><p>העומס הוא סכום הפערים שבהם הגורם מעורב. הרגישות היא הממוצע המלא פחות הממוצע לאחר השמטתו. ערך חיובי מציין שהכללתו מעלה את הממוצע. זוהי בדיקת רגישות חשבונית, ללא מסקנה על אחריות או השפעה סיבתית.</p>'
+for(let block of [stats.slice(0,8),stats.slice(8)])out+='<h3>'+(block.length==3?'מוסדות':'קבוצות')+'</h3>'+tableOf(['גורם','השוואות','עומס','ממוצע','רגישות'],block.sort((a,b)=>(b.m??-1)-(a.m??-1)).map(r=>['<button onclick="focusId='+r.a+';dash();document.querySelector(\'main select\').scrollIntoView({block:\'center\'})">'+names[r.a]+'</button>',r.n,fmt(r.sum),fmt(r.m),'<bdi dir=ltr>'+signed(r.d)+'</bdi>']))
+out+='<p>לכל קבוצה זמינה יש חמישה קשרים בשלושה מוסדות. לכל מוסד יש 15 זוגות קבוצות. השוואות נספרות בכמה פרופילים ולכן אין לחבר את השורות.</p></section>'
+out+='<section><h2>מוקדי פער והתרומה לממוצע</h2><p>חמשת הזוגות המובילים. התרומה היא ממוצע הזוג חלקי 15. זהו החלק החשבוני במדד. כדי לבדוק השפעה על שאר היחסים נדרשות מדידות נוספות.</p>'+tableOf(['זוג','ממוצע','שיא','תרומה'],pp.slice(0,5).map(r=>[pair(r.a,r.b),fmt(r.v),short[r.peak.k]+' · '+r.peak.v,fmt(r.v/15)]))+'</section>'
+let timeline=years.map((_,t)=>links(t,[0,1,4],[9,10])),total=timeline.map(avg),picks=timeline.map(r=>avg(byActor(r,f))),sd=Math.sqrt(mean(total.map(x=>(x-mean(total))**2)))
+out+='<section><small>02 &nbsp; / &nbsp; מעקב בהרכב קבוע • 2023–2026</small><h2>המטוטלת המערכתית | עוצמת הפער</h2><p>כדי שהרכב המדגם לא יכתיב את השינוי, כאן משווים רק ימין, שמאל וחרדים ביחס לממשלה ולעליון. שש השוואות בכל שנה. הערך לשנת 2025 מתייחס לתת־מערכת זו בלבד.</p>'+lineGraph([['ממוצע ששת הפערים',total,'#66e3c7'],...(picks[0]!=null?[[names[f],picks,'#ffbe7b']]:[])],years,0,100)+(picks[0]==null?'<p>לגורם שנבחר אין רצף מלא בהרכב הזה.</p>':'')+cards([['ממוצע תקופתי',fmt(mean(total))],['חצי טווח',fmt((Math.max(...total)-Math.min(...total))/2)],['סטיית תקן',fmt(sd)]])+'<h3>כיוון הפער • ימין פחות שמאל</h3>'+lineGraph([9,10].map((k,n)=>[short[k],years.map((_,t)=>get(t,0,k)-get(t,1,k)),n?'#ffbe7b':'#66e3c7']),years,-100,100)+'<p>חיובי מציין אמון גבוה יותר בימין. הקווים מחברים מדידות בלבד. ארבע שנים אינן מספיקות לזיהוי מחזוריות, דעיכה או תחזית.</p></section>'
+let changes=timeline[endYear].map((r,k)=>({...r,old:timeline[endYear-1][k].v,d:r.v-timeline[endYear-1][k].v})).sort((a,b)=>b.d-a.d)
+let gain=changes.reduce((s,r)=>s+Math.max(0,r.d),0)/6,loss=changes.reduce((s,r)=>s+Math.max(0,-r.d),0)/6
+out+='<section><h2>העתקת מתח אפשרית | שינויים מנוגדים</h2><div class=flex>'+[1,2,3].map(k=>'<button dir=ltr class="'+(k==endYear?'on':'')+'" onclick="endYear='+k+';dash()">'+years[k-1]+' → '+years[k]+'</button>').join('')+'</div>'+cards([['תרומת ההתרחבות',fmt(gain)],['תרומת ההצטמצמות',fmt(loss)],['שינוי נטו','<bdi dir=ltr>'+signed(gain-loss)+'</bdi>']])+tableOf(['זוג','מוסד',years[endYear-1],years[endYear],'שינוי'],changes.map(r=>[pair(r.a,r.b),short[r.k],r.old,r.v,'<bdi dir=ltr style="color:'+(r.d>0?'#ffc17e':'#69dfcb')+'">'+signed(r.d)+'</bdi>']))+'<p>התרומות מחולקות במספר ההשוואות. עלייה בפער אחד לצד ירידה באחר עשויה להתיישב עם השערת העתקה. הקבוצות חופפות והפערים חולקים נתוני מקור, כך ששינויים מנוגדים יכולים להתרחש גם ללא מעבר מתח.</p><button onclick="exportDash()">ייצוא כל ההשוואות ל־CSV ↓</button></section>'
+$('main').innerHTML=out}
+function exportDash(){let rows=[['הרכב','שנה','קבוצה א','קבוצה ב','מוסד','אמון א','אמון ב','פער מוחלט']]
+for(let t of [0,1,2,3,4]){let u=t==4?2:t;for(let r of t==4?links(2,[0,1,2,3,4,6],[8,9,10]):links(t,[0,1,4],[9,10]))rows.push([t==4?'מורחב':'קבוע',years[u],names[r.a],names[r.b],short[r.k],get(u,r.a,r.k),get(u,r.b,r.k),r.v])}
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download='Zuga-network.csv';a.click()}
+function simView(){
+let a=labActor,rows=[],W=0,V=0,actorW=0,actorV=0,comp=[0,0],weight=0,cp=[0,0],cw=0
+for(let b of ids)for(let c of ids){
+let cur=tau(phase,b,c),inside=b==a||c==a,x=tau(0,b,c),z=tau(1,b,c)
+if(cur!=null){let w=D[phase][key(b,c)][2];W+=w;V+=cur*w
+if(inside){actorW+=w;actorV+=cur*w;rows.push([b,c,cur,cur*w,x!=null&&z!=null?z-x:null])}}
+if(x!=null&&z!=null){let w=D[0][key(b,c)][2];weight+=w;comp[0]+=w*x;comp[1]+=w*z;if(inside){cw+=w;cp[0]+=x*w;cp[1]+=z*w}}}
+rows.sort((a,b)=>b[3]-a[3])
+return '<section><h2>פרופיל מתח בתרחיש</h2>'+selectActor(a,'labActor=+this.value;lab()')+'<p>לכל כיוון מוצגת תרומתו לממוצע התרחיש, לפי משקלו היחסי. סכום העומס כולל כניסה ויציאה ללא משקולות.</p>'+cards([['כיוונים',rows.length+' / 20'],['עומס',rows.length?fmt(rows.reduce((s,r)=>s+r[2],0)):'—'],['ממוצע משוקלל',actorW?fmt(actorV/actorW):'—'],['תרומה לממוצע הכולל',actorW?fmt(actorV/W):'—']])+(rows.length?tableOf(['כיוון','מתח','תרומה','שינוי β לעומת α'],rows.map(r=>[arrow(r[0],r[1]),fmt(r[2]),fmt(r[3]/W),'<bdi dir=ltr>'+signed(r[4])+'</bdi>'])):'<p>טרם הוזנו יחסים לגורם הזה.</p>')+(weight?lineGraph([['ממוצע התרחיש',comp.map(x=>x/weight),'#66e3c7'],...(cw?[[names[a],cp.map(x=>x/cw),'#ffbe7b']]:[])],['α','β'],0,100):'')+'<p>גרף ההשוואה כולל רק כיוונים משותפים לשני המצבים ומשקלי בסיס קבועים.</p></section>'}
+
+change(3)
+</script><footer>התרחישים זמניים. לפני סגירת הדף ייצאו את הנתונים ל־CSV.</footer></html>

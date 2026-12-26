@@ -1,0 +1,48 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>מלך השבט | דור ראשון</title><link rel="stylesheet" href="gen.css"><body><nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav><main><header><h1>אני מלך השבט</h1><p>יש לי 100 אנשים. יש אוכל לכולם. אז למה כולם רבים?</p></header>
+<style>main{max-width:840px}article h2{margin:10px 0 16px}article p{font-size:19px}#sky svg{width:100%;height:210px;border-radius:24px}label{display:block;font-weight:bold;margin:12px 0}#chart{display:block;width:100%;height:145px}#zones{display:flex;gap:2px;font-size:14px;text-align:center}#zones b{flex:1;padding:6px}#caves{font-size:15px}button[aria-pressed=true]{background:#be542d}.bar{height:12px;border-radius:6px;background:#188573;margin:6px 0 12px;transition:width .3s}</style>
+<div id="sky"><svg aria-hidden="true" viewBox="0 0 360 208" preserveAspectRatio="xMidYMid slice" style="background:#ffbd78"><circle cx="138" cy="81" r="52" fill="#ffeead"/><path fill="#e68154" d="M0 74L64 48 166 133 270 44 360 98V208H0"/><path fill="#ae5140" d="M0 155L82 95 182 162 360 104V208H0"/><path fill="#633841" d="M0 175Q90 132 190 171L212 101 257 47 310 25 360 56V208H0"/><path fill="#242838" d="M221 191Q249 55 308 87L360 140V208H0V180Q96 153 221 191"/><path fill="#ff723b" d="M261 178Q238 166 258 135L260 151 273 121Q300 176 261 178"/><path fill="#ffdf76" d="M260 178Q249 167 269 150L276 174"/><path transform="translate(17 192) scale(1.6)" fill="#113c40" d="M-4 0v-15h-21l14-25h-9L0-82l19 42h-8l15 25H4V0"/><path transform="translate(60 185) scale(0.95)" fill="#113c40" d="M-4 0v-15h-21l14-25h-9L0-82l19 42h-8l15 25H4V0"/><g stroke="#272636" stroke-width="6" stroke-linecap="round"><circle cx="139" cy="125" r="7" fill="#242838"/><path d="M139 135v20l-10 21m10-21 12 21m-27-40 16 9 18-10m3-21-3 62" fill="none"/></g><path fill="#fff2a6" d="M128 114l-3-17 12 8 5-14 6 14 10-7-7 17"/></svg></div>
+<article><small>01 / מה המלך רואה?</small><h2>חילקתי את השבט לחמש מערות</h2>
+<p>20 איש בכל מערה. אף אחד לא רעב. ספרתי כמה פעמים רבים בתוך המערות בשבוע.</p>
+לפני · 40 מריבות<div class="bar" style="width:100%;background:#df7148"></div>אחרי · 5 מריבות<div class="bar" style="width:12.5%"></div>
+<button onclick="document.getElementById('outside').hidden=false">מה קורה בין המערות?</button><p hidden id="outside">שתי מערות נגד שלוש. מחביאים אוכל ומכינים נשק. ספרתי 87.5% פחות מריבות בפנים. עכשיו צריך לבדוק גם את הקשרים בחוץ.</p></article>
+<article><small>02 / תבונה · איכות המידע</small><h2>יש עשן. מי שרף את המחסן?</h2><p>איש אחד צועק ״הם שרפו לנו את האוכל!״ לפני שאני שולח את השבט לריב, אני בודק.</p><label>כמה בדקנו? <input id="smoke" type="range" min="0" max="3" value="0"></label><output id="proof"></output></article>
+<article><small>03 / אחדות תוך שמירה על זהות וחירות</small><h2>אני צייד. אתה דייג.</h2><p>אנחנו שונים. מה נעשה כשיש רק שביל אחד לנהר? לחצו על משבצת.</p><table><tr><th>יחסים</th><th>תלות</th><th>עצמאות</th></tr>
+<tr><th>ניגוד</th><td><button data-r="שנינו חייבים לעבור. כל אחד חוסם את השני.">חסימה</button></td><td><button data-r="כל אחד מוצא דרך אחרת. עדיין רבים על השטח.">יריבות</button></td></tr>
+<tr><th>השלמה</th><td><button data-r="אני צריך את הסירה שלך. אתה צריך את החבל שלי.">צורך הדדי</button></td><td><button data-r="כל אחד יכול להסתדר לבד. יחד בחרנו לבנות גשר.">בחירה</button></td></tr></table><output id="relation"></output></article>
+<article><small>04 / רווחה · הפחתת מתח מזיק</small><h2>אפשר להישאר שונים ולריב פחות?</h2><p>הזיזו את איכות המידע ימינה. אחר כך שנו את מידת ההבחנה בין הצדדים.</p>
+<label>הבחנה DR <output id="dv"></output><input id="dr" type="range" min="0" max="1" step=".05" value=".8"></label>
+<label>איכות מידע QI <output id="qv" dir="ltr"></output><input id="qi" type="range" min="-1" max="1" step=".05" value="-.5"></label>
+<svg id="chart" viewBox="0 0 320 144" direction="ltr"><path d="M30 8V119H306" fill="none" stroke="#385357"/><g font-size="12"><text x="8" y="16">1</text><text x="8" y="121">0</text><text x="25" y="136">−1</text><text x="163" y="136">0</text><text x="290" y="136">+1</text><text x="220" y="136">QI</text><text x="8" y="59">τ</text></g><path id="line" stroke="#158278" stroke-width="3"/><circle id="dot" r="6" fill="#e65831"/></svg>
+<div id="zones"><b class="cool">נמוך<br>0–0.2</b><b class="mid">בינוני<br>עד 0.5</b><b class="hot">גבוה<br>עד 1</b></div>
+<h3 id="tval"></h3><small>משוואת המתח המנורמל במודל · <bdi>τ = DR × (1 − QI) / 2</bdi>. טווחי הצבע להמחשה.</small></article>
+<article><small>05 / הרחבת מרחב האפשרויות הנתפס</small><h2>יש רק שתי דרכים?</h2><p>לחלק שווה בשווה או שכל אחד ייקח כמה שירצה?</p><ol id="options"><li>חלוקה שווה</li><li>לקיחה חופשית</li></ol><button id="more">עוד רעיון</button><p>הדרך יכולה להיות קיימת גם לפני שהמלך רואה אותה. בכל גילוי גדל מה שאנחנו רואים שאפשר לעשות (Pᴰ).</p></article>
+<article><small>06 / מתח מערכתי</small><h2>חמש מערות. עשרה קשרים.</h2><p>כל צבע מראה את המתח בין שתי מערות. מה קורה כשמסתירים אוכל?</p>
+<div class="row"><button data-s="0">לפני</button><button data-s="1">שתי בריתות</button><button data-s="2">בדיקה משותפת</button></div><table id="caves"></table><output id="avg"></output><p id="story"></p><small>סימולציה בלבד. לכל קשר משקל שווה. כל זוג נספר פעם אחת.</small></article>
+<article><small>07 / עוגן ושליח</small><h2>אדם אחד בדק את המחסן</h2><p>הוא מראה לשכן איך לבדוק. אם כל מי שלמד מלמד עוד אדם חדש בכל סבב, כמה יודעים לבדוק?</p><input aria-label="סבבי לימוד" type="range" id="rounds" min="0" max="7" value="1"><output id="count"></output><div id="people" style="display:grid;grid-template-columns:repeat(20,1fr);gap:4px"></div><small>זו הנחה למשחק. בחיים כדאי לבדוק מי באמת למד ומי רק שמע.</small></article>
+<article><small>08 / המלך בודק גם את עצמו</small><h2>היום שקט. הצלחתי?</h2><p>אני חוזר לכל מערה. האם מישהו רעב? האם מותר לו לדבר? האם המחסנים פתוחים לבדיקה? איזה פתרון חדש מצאנו יחד?</p><p>אם שומעים משהו חדש, משנים את ההחלטה ובודקים שוב. ככה גם המלך לומד.</p><a class="cta" href="game.html">עכשיו תורכם לשחק ←</a> <a class="cta" href="research.html">לכלי המחקר</a></article>
+<script>
+const el=id=>document.getElementById(id);
+function update(){
+ el('proof').textContent=['שמעתי צעקה. עוד אין לי הוכחה.','ראיתי עשן. עוד לא מצאתי איפה האש.','הלכנו למחסן. האוכל שם.','בדקנו יחד. העשן בא מהמדורה שבה מבשלים.'][el('smoke').value];
+ let d=+el('dr').value,q=+el('qi').value,t=d*(1-q)/2;
+ el('dv').textContent=d.toFixed(2);el('qv').textContent=q.toFixed(2);
+ el('line').setAttribute('d','M30 '+(119-110*d)+' L304 119');el('dot').setAttribute('cx',30+137*(q+1));el('dot').setAttribute('cy',119-110*t);
+ el('tval').textContent='מתח מחושב '+t.toFixed(3)+' · '+(t<=.2?'נמוך':t<=.5?'בינוני':'גבוה');
+ let r=+el('rounds').value,n=Math.min(100,2**r);
+ el('count').textContent='סבב '+r+' · '+n+' מתוך 100';
+ el('people').innerHTML=Array.from({length:100},(_,i)=>'<i style="aspect-ratio:1;border-radius:50%;background:'+(i<n?'#148675':'#dfe9df')+'"></i>').join('')
+}
+document.oninput=update;update();
+for(let b of document.querySelectorAll('[data-r]'))b.onclick=()=>{document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));el('relation').textContent=b.dataset.r};
+document.querySelector('[data-r]').click();
+let ideas=['חלוקה לפי הצורך','שמירת מזון לשבוע קשה','מחסן משותף עם ספירה גלויה','לנסות שיטה לשבוע ולשאול כל מערה מה השתנה'];
+el('more').onclick=()=>{el('options').insertAdjacentHTML('beforeend','<li>'+ideas.shift()+'</li>');if(!ideas.length)el('more').hidden=true};
+let names=[...'אבגדה'];for(let b of document.querySelectorAll('[data-s]'))b.onclick=()=>{
+ document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ let s=+b.dataset.s,sum=0,peak=0;
+ el('caves').innerHTML='<tr><th>מערה</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+names.map((n,i)=>'<tr><th>'+n+'</th>'+names.map((_,j)=>{
+ if(i===j)return '<td>—</td>';let v=[.3,(i<2)===(j<2)?.1:.8,(i<2)===(j<2)?.1:.2][s];if(i<j)sum+=v;peak=Math.max(v,peak);return '<td class="'+(v<=.2?'cool':v<=.5?'mid':'hot')+'">'+v+'</td>'}).join('')+'</tr>').join('');
+ el('avg').textContent='ממוצע '+(sum/10).toFixed(2)+' · שיא '+peak;
+ el('story').textContent=['המתח דומה בכל הקשרים.','בתוך כל ברית שקט יותר. בין הבריתות שישה קשרים במתח גבוה.','בתרחיש הזה המערות ספרו יחד את המזון והמתח בין הבריתות ירד.'][s]
+};document.querySelector('[data-s="1"]').click()
+</script></main><footer>תורת זוגא &nbsp; · &nbsp; נדב טלר &nbsp; · &nbsp; GEN1</footer></body></html>

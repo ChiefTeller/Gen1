@@ -105,7 +105,7 @@ function checkEnd(){
 function peakWarning(){
  const warning=$('peak');
  warning.hidden=!peakSeconds.size||phase==='over';
- if(!warning.hidden)warning.textContent='מתח של 100% · כל קבוצה מורידה נקודת הישרדות כל 10 שניות. הזמן עד לירידה הבאה — '+[...peakSeconds].map(([i,t])=>groups[i]+' ('+Math.ceil(10-t)+' שנ׳)').join(' · ')
+ if(!warning.hidden)warning.textContent='מתח של 90% ומעלה · כל קבוצה מורידה נקודת הישרדות כל 10 שניות. הזמן עד לירידה הבאה — '+[...peakSeconds].map(([i,t])=>groups[i]+' ('+Math.ceil(10-t)+' שנ׳)').join(' · ')
 }
 function drain(dt){
  let loss=0,refresh=false;
@@ -115,7 +115,7 @@ function drain(dt){
   if(Math.floor(t)!==Math.floor(next))refresh=true
  }
  if(loss){
-  score('מתח של 100%',0,-loss);checkEnd();ui()
+  score('מתח של 90% ומעלה',0,-loss);checkEnd();ui()
  }else if(refresh)peakWarning()
 }
 const rivals=team=>ids.filter(j=>!team.includes(j)&&team.some(i=>dr[j][i]>=.4));
@@ -279,7 +279,7 @@ function showChanges(label){
  const ended=[];
  for(const i of ids){
   const level=pressure(i);
-  if(level<1-1e-10)peakSeconds.delete(i);
+  if(level<0.90-1e-10)peakSeconds.delete(i);
   else if(!peakSeconds.has(i))peakSeconds.set(i,0);
   if(level>=.5-1e-10)activeProtests.add(i);
   else if(level<.3-1e-10&&activeProtests.delete(i))ended.push(groups[i])

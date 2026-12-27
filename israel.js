@@ -46,7 +46,7 @@ function renderData(){
  renderScores();
  $('trends').innerHTML=ids.map(i=>{
   const now=mean(qi,i),delta=previous?now-mean(previous,i):0;
-  return '<div>'+groups[i]+'<b>'+fmt(now)+'</b><small class="'+(delta>1e-9?'up':'')+'">'+(Math.abs(delta)<1e-9?'ללא שינוי':(delta>0?'עלה ב-':'ירד ב-')+fmt(Math.abs(delta)))+'</small></div>'
+  return '<div>'+groups[i]+'<b>'+fmt(now)+'</b><small>מהמרבי '+fmt(pressure(i))+'</small><small class="'+(delta>1e-9?'up':'')+'">'+(Math.abs(delta)<1e-9?'ללא שינוי':(delta>0?'עלה ב-':'ירד ב-')+fmt(Math.abs(delta)))+'</small></div>'
  }).join('');
  const open=phase==='choose';
  $('edit').hidden=!open;
@@ -76,7 +76,8 @@ $('tabs').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;rende
 $('slider').oninput=e=>{if(phase==='choose'){const [a,b]=selected;dr[a][b]=dr[b][a]=+e.target.value;renderData()}};
 $('defaults').onclick=()=>{if(phase==='choose'){dr=matrix(baseline);weights.fill(1);renderData()}};
 function actor(i){
- const el=document.createElement('div');
+ const el=document.createElement(i===10?'div':'button');
+ if(i!==10){el.onclick=()=>go(i);el.setAttribute('aria-label','הפגנה נפרדת של '+groups[i])}
  el.className='person'+(i===10?' pm':'');
  el.innerHTML='<svg viewBox="0 0 30 35" aria-hidden="true"><ellipse cx="15" cy="32" rx="13" ry="3" fill="#16282544"/><path fill="#293847" d="M7 23H23V33H17V29H13V33H7Z"/><path fill="'+colors[i]+'" d="M4 17H26V26H4Z"/><path fill="#f6b883" d="M7 6H23V18H7Z"/><path fill="#392e33" d="M5 13V4H8V2H21V4H25V11H21V8H12V10H8V13ZM10 11H12V14H10ZM18 11H20V14H18Z"/>'+(i===10?'<path fill="#ffda43" stroke="#77561e" d="M15-13L18-7 25-7 20-2 22 5 15 1 8 5 10-2 5-7 12-7Z"/><path fill="white" d="M11 18H19L15 25Z"/>':'')+'</svg><span>'+(groups[i]||'ראש הממשלה')+'</span>';
  $('cast').append(el);
@@ -92,7 +93,18 @@ const events=[
  generic(5),generic(7),generic(9)
 ];
 const places={town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
-let eventNo,previous,snapshot,result,arrived;
+let eventNo,previous,result,arrived;
+const permanent=new Set();
+let visit,resume,amplified;
+const bloc=i=>camps.find(c=>c.includes(i))||[i];
+function pressure(i){
+ const cap=dr[i].reduce((a,b)=>a+b,0);
+ return cap?9*mean(qi,i)/cap:0
+}
+function go(i){
+ if(!moving()||!permanent.has(i))return;
+ visit=i;destination=null;keys={}
+}
 const current=()=>events[eventNo%events.length];
 const moving=()=>!paused&&['wait','rally'].includes(phase);
 const mean=(m,i)=>ids.reduce((v,j)=>v+(i===j?0:dr[i][j]*(1-m[i][j])/2),0)/9;
@@ -116,18 +128,32 @@ function draw(){
 function ui(){
  const btn=(act,label,cls='')=>'<button data-action="'+act+'" class="'+cls+'">'+label+'</button>';
  const ev=current();
+ for(const p of people)if(p.i!==10){
+  p.el.disabled=!moving()||!permanent.has(p.i);
+  p.el.classList.toggle('strike',permanent.has(p.i))
+ }
+ $('extra').innerHTML=moving()&&permanent.size?'<strong>הפגנות קבועות · לבחירתכם</strong>'+[...permanent].map(i=>btn(i,groups[i])).join(''):'';
  let title,body,options='';
  $('stage').textContent=phase==='choose'?'01 / הקמת ממשלה':'הפגנה '+(eventNo+1)+' · '+(phase==='wait'?'בדרך':phase==='rally'?'ברחוב':'החלטה');
+ $('role').textContent=phase==='choose'?'':(leader===null?'מנהיג של כולם · ללא מכפיל':'ייצוג · '+groups[leader]);
  $('time').textContent=phase==='wait'?Math.ceil(10-elapsed)+' s':'';
  $('actions').classList.toggle('groups',phase==='choose');
  $('pause').hidden=!['wait','rally'].includes(phase);
- $('pause').textContent=paused?'המשך':'השהיה';$('shade').hidden=!paused;
+ $('pause').textContent=paused?'המשך':'השהיה';$('shade').hidden=!paused&&phase!=='over';
+ $('shade').textContent=phase==='over'?'הרסת את המדינה':'המשחק בהשהיה';
  $('rally').hidden=phase!=='rally'||paused;
  $('travel').hidden=!moving();
  $('village').disabled=$('town').disabled=!moving();
  if(phase==='choose'){
-  title='תחבר!';body='איזו קבוצה אתם מייצגים? בחירה בקבוצה תוסיף 5 נקודות תמיכה. מנהיג של כולם יקבל נקודה אחת. בכל בחירה תאבדו 2 נקודות הישרדות.';
+  title='תחבר!';body='איזו קבוצה אתם מייצגים? בחירה בקבוצה מוסיפה 5 תמיכה ומפחיתה 2 הישרדות. מנהיג של כולם מאבד 5 תמיכה ומקבל 5 הישרדות. כשהחלטה מיטיבה עם המחנה שלכם, הפגיעה ב-QI של מי שמפסיד מוכפלת. למנהיג של כולם אין מכפיל.';
   options=groups.map((g,i)=>btn(i,g)).join('')+btn(10,'מנהיג של כולם','everyone');
+ }else if(phase==='over'){
+  $('stage').textContent='סוף המשחק';title='הרסת את המדינה';body='סיכויי ההישרדות הגיעו לאפס.';
+  options=btn('restart','להתחיל מהתחלה','peace')
+ }else if(phase==='visit'){
+  $('stage').textContent='הפגנה נפרדת';title='הפגנת '+groups[visit];
+  body='תמיכה בהפגנה תוסיף 5 לתמיכה הציבורית ותפחית 5 מההישרדות. התנגדות תהפוך את הניקוד.';
+  options=btn('back','לתמוך בהפגנה')+btn('oppose','להתנגד להפגנה')+btn('leave','להמשיך בלי להתערב','secondary')
  }else if(phase==='wait'){
   title=eventNo?'ההפגנה הבאה':'הממשלה יצאה לדרך';
   body=ev.title+' בעוד כמה שניות. אפשר לנסוע לעיר או לכפר ולהשקיע שוב ושוב.';
@@ -144,7 +170,6 @@ function ui(){
   title=ev.title;body=ev.text;
   options=btn('yes',ev.yes,'peace')+btn('no',ev.no,'conflict')
  }
- if(snapshot&&phase==='wait')options+=btn('retry','לנסות החלטה אחרת מאותה נקודה','secondary');
  $('question').innerHTML='<h2>'+title+'</h2><p>'+body+'</p>';
  $('actions').innerHTML=options;
  $('result').textContent=result;
@@ -152,24 +177,25 @@ function ui(){
  renderScores();draw()
 }
 function reset(){
- phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=snapshot=null;
+ phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;permanent.clear();visit=resume=null;
  result='';
  survival=75;support=50;logs=[];qi=matrix(()=>.4);mode='pair';selected=[0,1];
  $('cast').replaceChildren();people=initial.map((_,i)=>actor(i));ui();renderData()
 }
 function start(i){
  if(phase!=='choose')return;
- leader=i===10?null:i;const gain=i===10?1:5;
- support=points(support+gain);survival=points(survival-2);
- logs=[(groups[i]||'מנהיג של כולם')+' · תמיכה +'+gain+' · הישרדות −2'];
+ leader=i===10?null:i;
+ const gain=i===10?-5:5,life=i===10?5:-2;
+ support+=gain;survival+=life;
+ logs=[(groups[i]||'מנהיג של כולם')+' · תמיכה '+sign(gain)+' · הישרדות '+sign(life)];
  phase='wait';oldTime=0;ui();renderData()
 }
 function walk(){
- if(phase==='rally'&&!paused){destination={x:400,y:315}}
+ if(phase==='rally'&&!paused){visit=null;destination={x:400,y:315}}
 }
 function travel(k){
  if(!moving())return;
- destination=places[k]
+ visit=null;destination=places[k]
 }
 function choose(i){
  side=i;support=points(support+3);logs.unshift('פנייה אל '+sides[i]+' · תמיכה +3');
@@ -181,7 +207,14 @@ function before(){
 function change(i,amount,targets=ids){
  for(const j of targets)if(i!==j)qi[i][j]=limit(qi[i][j]+amount)
 }
+function apply(effects){
+ const boost=leader!==null&&effects.some(([i,n])=>n>0&&bloc(leader).includes(i));
+ amplified=boost&&effects.some(([,n])=>n<0);
+ for(const [i,n,targets] of effects)change(i,n*(boost&&n<0?2:1),targets)
+}
 function showChanges(label){
+ for(const i of ids)if(pressure(i)>=.5-1e-10)permanent.add(i);
+ if(!survival){phase='over';destination=visit=null;keys={};people.forEach(p=>p.el.classList.toggle('walk',false))}
  const up=[],down=[];
  for(const i of ids){
   const diff=mean(qi,i)-mean(previous,i);
@@ -189,7 +222,7 @@ function showChanges(label){
   if(diff< -1e-10)down.push(groups[i])
  }
  const now=aggregate().value;
- result=label+' · מתח משוקלל מ-'+fmt(base)+' ל-'+fmt(now)+'. '+(up.length?'המתח עלה אצל '+up.join(', ')+'. ':'')+(down.length?'המתח ירד אצל '+down.join(', ')+'.':'')+(!up.length&&!down.length?'המתח נשאר קבוע.':'');
+ result=label+(amplified?' · פגיעה כפולה ב־QI':'')+' · מתח משוקלל מ-'+fmt(base)+' ל-'+fmt(now)+'. '+(up.length?'המתח עלה אצל '+up.join(', ')+'. ':'')+(down.length?'המתח ירד אצל '+down.join(', ')+'.':'')+(!up.length&&!down.length?'המתח נשאר קבוע.':'');
  mode='dir';
  const i=ids.find(i=>ids.some(j=>previous[i][j]!==qi[i][j]));
  if(i!==undefined)selected=[i,ids.find(j=>previous[i][j]!==qi[i][j])];
@@ -197,49 +230,53 @@ function showChanges(label){
 }
 function invest(){
  if(!moving()||!arrived)return;
- const delta=arrived==='village' ? .05 : -.05;
- snapshot=null;before();
- for(const i of villageSide)change(i,delta);
- for(const i of right)change(i,-delta);
+ const delta=arrived==='village' ? .1 : -.1;
+ before();
+ apply([...villageSide.map(i=>[i,delta]),...right.map(i=>[i,-delta])]);
  showChanges('השקעה '+places[arrived].label)
 }
 function decide(action){
  if(phase!=='speech'&&phase!=='policy')return;
- snapshot={phase,side,eventNo,support,survival,logs:[...logs],qi:qi.map(r=>r.slice()),previous,base,result};
  before();
  const ev=current(),i=ev.who[0];
  let ds,dv,label;
  if(phase==='speech'){
   const good=action==='peace';
-  for(const from of camps[side])change(from,good ? .3 : -.3,camps[1-side]);
+  apply([...camps[side].map(i=>[i,.6,camps[1-side]]),
+         ...camps[1-side].map(i=>[i,good ? .6 : -.6,camps[side]])]);
   ds=good?-2:4;dv=good?0:-5;
   label=good?'שיתוף פעולה':'נאום עימות'
  }else{
-  const good=action==='yes',delta=good ? .2 : -.2;
+  const good=action==='yes',delta=good ? .4 : -.4;
   label=ev[action];ds=good?-5:5;dv=-ds;
-  change(i,delta);
-  if(i===8)for(const j of right)change(j,-delta);
-  if(i===6)for(const j of ids)if(j!==6&&dr[j][6]>.4)change(j,-delta)
+  const opposite=i===8?right:i===6?ids.filter(j=>j!==6&&dr[j][6]>.4):[];
+  apply([[i,delta],...opposite.map(j=>[j,-delta])])
  }
- support=points(support+ds);survival=points(survival+dv);
- logs.unshift(label+' · תמיכה '+sign(support-snapshot.support)+' · הישרדות '+sign(survival-snapshot.survival));
- logs.length=Math.min(6,logs.length);
+ score(label,ds,dv);
+
  side=null;eventNo++;elapsed=oldTime=0;phase='wait';destination={x:400,y:207};keys={};
  showChanges(label)
 }
-function retry(){
- if(!snapshot||paused||phase!=='wait')return;
- ({phase,side,eventNo,support,survival,logs,qi,previous,base,result}=snapshot);
- snapshot=null;keys={};destination=null;elapsed=12;
- Object.assign(people[10],{x:400,y:315});
- for(const i of ids){
-  const [x,y]=position(i);Object.assign(people[i],{x,y})
- }
- people.forEach(p=>p.el.classList.toggle('walk',false));ui();renderData()
+function score(label,ds,dv){
+ const s=support,v=survival;
+ support=points(s+ds);survival=Math.min(100,Math.max(0,v+dv));
+ logs.unshift(label+' · תמיכה '+sign(support-s)+' · הישרדות '+sign(survival-v));
+ logs.length=Math.min(6,logs.length)
 }
+function respond(a){
+ const i=visit;
+ phase=resume;resume=visit=null;oldTime=0;
+ if(a==='leave'){ui();return}
+ const yes=a==='back',label=(yes?'תמיכה בהפגנת ':'התנגדות להפגנת ')+groups[i];
+ before();apply([[i,yes ? .4 : -.4]]);
+ score(label,yes?5:-5,yes?-5:5);
+ showChanges(label)
+}
+$('extra').onclick=e=>{if(e.target.dataset.action!==undefined)go(+e.target.dataset.action)};
 $('actions').onclick=e=>{
  const a=e.target.dataset.action;if(a===undefined||paused)return;
- if(a==='retry')retry();
+ if(phase==='over')reset();
+ else if(phase==='visit')respond(a);
  else if(phase==='choose')start(+a);
  else if(phase==='rally')walk();
  else if(phase==='side')choose(+a);
@@ -252,13 +289,13 @@ $('rally').onclick=walk;$('reset').onclick=reset;
 $('pause').onclick=()=>{paused=!paused;keys={};oldTime=0;ui()};
 $('map').onclick=e=>{
  if(!moving()||e.target.closest('button'))return;
- const r=$('map').getBoundingClientRect();
+ visit=null;const r=$('map').getBoundingClientRect();
  destination={x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*560/r.height};
  
 };
 window.onkeydown=e=>{
  if(moving()&&/^(Arrow(Left|Right|Down|Up)|Key[WASD])$/.test(e.code)){
-  e.preventDefault();keys[e.code]=true;destination=null;
+  e.preventDefault();keys[e.code]=true;visit=null;destination=null;
  }
 };
 window.onkeyup=e=>delete keys[e.code];window.onblur=()=>keys={};
@@ -276,7 +313,7 @@ function move(p,x,y,step){
 function tick(dt){
  elapsed+=dt;
  if(phase==='wait'){
-  if(elapsed>=10-1e-8){elapsed=10;snapshot=null;phase='rally';ui()}
+  if(elapsed>=10-1e-8){elapsed=10;phase='rally';ui()}
   else $('time').textContent=Math.ceil(10-elapsed)+' s'
  }
  for(let i=0;i<10;i++){
@@ -285,11 +322,16 @@ function tick(dt){
  }
  const me=people[10],dx=+(keys.ArrowRight||keys.KeyD||0)-(keys.ArrowLeft||keys.KeyA||0),dy=+(keys.ArrowDown||keys.KeyS||0)-(keys.ArrowUp||keys.KeyW||0);
  if(dx||dy)move(me,me.x+dx*200,me.y+dy*200,dt*208);
- else if(destination){
+ else if(visit!==null){
+  const p=people[visit];move(me,p.x,p.y,dt*208);
+  if(Math.hypot(me.x-p.x,me.y-p.y)<55){
+   resume=phase;phase='visit';people.forEach(p=>p.el.classList.toggle('walk',false));ui();return
+  }
+ }else if(destination){
   move(me,destination.x,destination.y,dt*208);
   if(Math.hypot(me.x-destination.x,me.y-destination.y)<3)destination=null;
  }else me.el.classList.toggle('walk',false);
- if(phase==='rally'&&elapsed>=12.4&&Math.hypot(me.x-400,me.y-315)<68){
+ if(visit===null&&phase==='rally'&&elapsed>=12.4&&Math.hypot(me.x-400,me.y-315)<68){
   phase=current().who.length===1?'policy':'side';destination=null;keys={};people.forEach(p=>p.el.classList.toggle('walk',false));ui()
  }
  draw()

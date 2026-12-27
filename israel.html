@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זוגא ישראל | דור ראשון</title>
+<link rel="stylesheet" href="gen.css"><link rel="stylesheet" href="israel.css">
+</head>
+<body><nav><a class="logo" dir="ltr" href="index.html">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
+<main>
+<div class="row heading"><div><small>סימולציית הנהגה &nbsp; / &nbsp; תרחיש 01</small><h1>זוגא ישראל</h1></div>
+<div><button id="pause" hidden>השהיה</button> <button id="reset">התחלה מחדש</button></div></div>
+<div class="meters">
+<div>תמיכה ציבורית<b id="support"></b><progress id="sBar" max="100"></progress></div>
+<div>סיכויי הישרדות<b id="survive"></b><progress id="vBar" max="100"></progress></div>
+<div>מתח משוקלל<b id="tension"></b><progress id="tBar" max="1"></progress></div>
+</div>
+<div class="layout">
+<div id="map" tabindex="0" aria-label="מפת המשחק. נועו בחצים או לחצו על יעד">
+<img src="israel-map.svg" alt="בניין הממשלה במרכז, יישוב וכפר משני צדי הכביש">
+<div class="place gov">ממשלה</div><div class="place town">יישוב</div><div class="place village">כפר</div>
+<div id="cast"></div><button id="rally" hidden>הפגנה כאן ↓</button>
+<div id="shade" hidden>המשחק בהשהיה</div>
+</div>
+<section class="panel" id="turn"><div class="row"><small id="stage"></small><b id="time"></b></div><div id="question" aria-live="polite"></div><div id="actions"></div><div id="log"></div></section>
+</div>
+<div class="row instructions"><span>אתם ראש הממשלה עם כוכב הזהב. נועו בחצים, במקשי WASD או בנגיעה במפה.</span><span>תרחיש בדיוני · כל הערכים להמחשה</span></div>
+<section class="panel">
+<div class="row"><h2>מפת היחסים בישראל</h2><small>10 קבוצות · 45 זוגות · 90 כיוונים</small></div>
+<div class="tabs" id="tabs">
+<button data-mode="pair">מתח זוגאי</button><button data-mode="dir">מתח כיווני</button><button data-mode="d">קיטוב DR</button><button data-mode="q">איכות מידע QI</button>
+</div>
+<div class="layout matrixLayout">
+<div><p id="hint"></p><table id="matrix" aria-label="מטריצת יחסים"></table><div class="row scale"><span id="lo"></span><i></i><span id="hi"></span></div></div>
+<div class="inspect"><h3>הקשר שבחרתם</h3><div id="readout"></div><div id="edit"><label for="slider">קיטוב התחלתי לשני הכיוונים</label><input type="range" id="slider" min="0" max="1" step=".01"><button id="defaults">שחזור ערכי הפתיחה</button></div><div id="compare"></div></div>
+</div>
+<details><summary>מקרא הקבוצות ומשקלי המחקר</summary>
+<p>לכל קבוצה משקל התחלתי זהה. אפשר לבחור משקלים יחסיים מ-1 עד 5 לפני ההתחלה. המשקלים נשמרים בסיבוב חוזר.</p><div id="weights"></div></details>
+<details><summary>איך מחשבים את המתח ואת הניקוד?</summary>
+<p>לכל כיוון בקשר מחשבים מתח מנורמל לפי זוגא. המתח הזוגאי הוא הממוצע של שני הכיוונים. משקל כל זוג הוא מכפלת משקלי הקבוצות. המתח המערכתי הוא סכום המכפלות של מתח כל זוג במשקלו, חלקי סכום משקלי הזוגות. ראש הממשלה משפיע על הקשרים ונשאר מחוץ לחישוב.</p>
+<div class="formula" dir="ltr">τᵢⱼ = DRᵢⱼ × (1 − QIᵢⱼ) / 2<br>τᶻᵢⱼ = (τᵢⱼ + τⱼᵢ) / 2<br>τₛ = Σ<sub>i&lt;j</sub> wᵢwⱼ τᶻᵢⱼ / Σ<sub>i&lt;j</sub> wᵢwⱼ</div>
+<p>בתחילת התרחיש QI הוא 0.40 בכל הכיוונים. קיטוב הפתיחה בין שמאל לימין הוא 0.50 גם כשצד אחד חילוני והשני מסורתי. באותו מחנה חילונים ומסורתיים מתחילים ב-0.40. בין דרוזים לבדואים נקבע 0.25. ברירת המחדל לקשר שלא הוגדר היא 0.30. הקיטוב נשאר קבוע בסיבוב כדי לראות את השפעת המידע.</p>
+<p>שמאל וימין במשחק מתייחסים רק לארבע דמויות שהוגדר להן מחנה. זהויות בחיים יכולות לחפוף. הקבוצות, ערכי הפתיחה והתגובות הן הנחות משחקיות ואינן נתוני סקר או תחזית על אנשים בישראל.</p>
+<p>תמיכה והישרדות הן נקודות משחק מ-1 עד 100. מתחילים עם 50 ו-75. ייצוג קבוצה מעניק 5 נקודות תמיכה, ייצוג כולם מעניק נקודה אחת. בשני המקרים ההישרדות יורדת ב-2. בחירה במחנה בהפגנה מוסיפה 3 תמיכה. נאום שיתוף פעולה מפחית 2 תמיכה ושומר על ההישרדות. נאום עימות מוסיף 4 תמיכה ומפחית 5 הישרדות. בנאום משתנה איכות המידע של הפונים כלפי המחנה השני ב-0.30 למעלה או למטה, בארבעה כיוונים. הבחירה הראשונית מגדירה את מקור התמיכה בלבד.</p>
+</details></section>
+</main><footer>דור ראשון · תורת זוגא · נדב טלר</footer>
+<script src="israel.js"></script></body></html>

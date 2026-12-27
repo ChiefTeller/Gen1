@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" preserveAspectRatio="none">
+<defs>
+<pattern id="grass" width="81" height="71" patternUnits="userSpaceOnUse">
+<rect width="81" height="71" fill="#abda93"/><path d="M14 29l3 4 3-6m44 30 3 5 3-6" stroke="#87c57a" stroke-width="3" fill="none"/><circle cx="34" cy="8" r="2.2" fill="#e0ed98"/></pattern>
+<pattern id="walk" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e7ddc7"/><path d="M20 0H0V20" stroke="#d0cbb8" stroke-width="1" fill="none"/></pattern>
+<pattern id="farm" width="23" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="23" height="23" fill="#ecc36c"/><path d="M4 0V23" stroke="#cb9b45" stroke-width="4"/></pattern>
+<g id="tree"><ellipse rx="24" ry="8" fill="#438052" opacity=".42"/><path stroke="#76513c" stroke-width="9" d="M0 0V-30"/><circle cy="-32" r="23" fill="#276550"/><circle cx="-5" cy="-40" r="19" fill="#408d59"/><circle cx="-11" cy="-45" r="10" fill="#6db570"/></g>
+<g id="home"><path fill="#598f63" d="M-27-8h60v16h-60z"/><path fill="#ffebc6" d="M-32 0v-40h64V0z"/><path fill="#d46640" d="M-39-33L-21-62H22L40-33z"/><path fill="#973e34" d="M-39-33h79v6h-79z"/><path d="M-24-21h14v12h-14zm36 0h13v12H12z" fill="#539da8"/><path d="M-5 0v-21H7V0" fill="#765341"/></g>
+<g id="tower"><rect x="-31" y="-84" width="62" height="84" fill="#f8ebcd"/><rect x="18" y="-85" width="13" height="85" fill="#dbb995"/><path d="M-34-85h68v8h-68z" fill="#64818a"/><path stroke="#3c8195" stroke-width="11" stroke-dasharray="10 6" d="M-22-63h39M-22-44h39M-22-25h39"/><path fill="#223f52" d="M-12 0v-14H2V0"/></g>
+<g id="col"><path d="M-9 0v-62H9V0" fill="#fff9e6"/><path d="M4 0v-62h5V0" fill="#d6b991"/></g>
+<g id="lamp"><path stroke="#445d62" stroke-width="4" d="M0 0v-39h13"/><rect x="7" y="-40" width="12" height="6" rx="2" fill="#fff6b8"/></g></defs>
+<rect width="800" height="560" fill="url(#grass)"/>
+<path d="M0 110L210 180Q400 265 610 170L800 102M400 100V560" stroke="#eecb93" stroke-width="45" fill="none"/>
+<rect x="271" y="17" width="258" height="214" rx="18" fill="url(#walk)"/>
+<path d="M307 153h186v14H307zM297 170h206v9H297zM287 182h226v8H287z" fill="#b49d84"/>
+<rect x="316" y="86" width="168" height="66" fill="#396076"/>
+<use href="#col" x="326" y="152"/><use href="#col" x="355" y="152"/><use href="#col" x="385" y="152"/><use href="#col" x="415" y="152"/><use href="#col" x="445" y="152"/><use href="#col" x="474" y="152"/>
+<path d="M301 79h198v13H301zM314 75l86-33 86 33z" fill="#fff5d6" stroke="#b59c73" stroke-width="3"/>
+<path d="M400 0v45" stroke="#506779" stroke-width="4"/><path d="M401 6h39v23h-39z" fill="white"/><path d="M401 10h39M401 25h39" stroke="#4382c5" stroke-width="3"/>
+<g transform="translate(400 66)" stroke="#336a9f" stroke-width="1.5" fill="none"><path d="M0-10L9 5H-9ZM0 10L-9-5H9Z"/></g>
+<use href="#tower" x="58" y="105"/><use href="#tower" x="133" y="119"/><use href="#home" x="209" y="112"/>
+<use href="#home" x="605" y="119"/><use href="#home" x="681" y="106"/><use href="#home" x="755" y="130"/>
+<use href="#tree" x="12" y="141"/><use href="#tree" x="237" y="58"/><use href="#tree" x="549" y="73"/><use href="#tree" x="788" y="76"/>
+<rect y="235" width="800" height="167" fill="url(#walk)"/>
+<path d="M0 260H800V375H0Z" fill="#536572"/><path d="M0 266H800M0 369H800" stroke="#fff8ce" stroke-width="3"/>
+<path d="M0 318H800" fill="none" stroke="white" stroke-width="4" stroke-dasharray="31 21"/>
+<path d="M400 274V363" stroke-width="64" stroke="#f0f2e7" stroke-dasharray="9 7"/>
+<use href="#lamp" x="63" y="247"/><use href="#lamp" x="713" y="244"/><use href="#lamp" x="157" y="396"/><use href="#lamp" x="620" y="396"/>
+<path d="M569 465L800 396V560H528Z" fill="url(#farm)" stroke="#f4d394" stroke-width="7"/>
+<path d="M-15 495Q94 399 217 536L230 585H-10Z" fill="#699c67"/><path d="M-10 513Q90 430 190 560H0Z" fill="#5eafc8"/>
+<use href="#tree" x="25" y="465"/><use href="#tree" x="160" y="524"/><use href="#tree" x="203" y="550"/><use href="#tree" x="555" y="550"/><use href="#tree" x="778" y="531"/>
+</svg>

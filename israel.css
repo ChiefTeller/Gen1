@@ -37,3 +37,13 @@ details{padding:12px;background:#f6f6ee;border-radius:13px}details p{margin:8px 
 @media(max-width:560px){nav{height:44px}.heading small{font-size:12px}.heading button{font-size:13px;padding:7px 9px;min-height:35px}#map{aspect-ratio:1.15}.person svg{width:24px}.person span{font-size:10px;padding:1px 3px}.place{font-size:11px}.tabs button{flex:1;font-size:12px;padding:3px}#matrix{border-spacing:1px}#matrix button,#matrix th{font-size:10px;min-height:28px}#matrix td{border-radius:4px}#rally{font-size:11px;padding:2px 5px;min-height:28px}.panel p{font-size:15px}#question h2{font-size:21px;margin:6px 0}.instructions{margin:8px 0}#turn{min-height:165px}.meters div{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.person.walk svg{animation:none}}
 [hidden]{display:none!important}.layout>*{min-width:0}.formula{overflow-wrap:anywhere}#matrix button{white-space:nowrap}#map img{pointer-events:none}
+.place:is(button){pointer-events:auto;z-index:5;min-height:34px;border:2px solid #fffbe3;color:#13364c;background:#fff5b9;min-width:65px}
+.place:is(button):disabled{cursor:default}
+#travel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+#travel button{padding:8px;background:#e1eee4;color:#115445;border-radius:12px}
+#travel #invest{grid-column:1/-1;color:#fff;background:#137453}
+#result:not(:empty){margin-top:10px;padding:10px;border-radius:12px;background:#fcf0cb;font-size:15px}
+#trends{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+#trends div{background:#edf4ec;border-radius:10px;padding:7px;text-align:center;font-size:14px}
+#trends b,#trends small{display:block;font-size:14px}#trends b{font-size:18px}#trends .up{color:#ac4127}
+@media(max-width:640px){#trends{grid-template-columns:repeat(2,1fr)}#trends div{font-size:13px;padding:4px}#trends b{margin-right:6px;display:inline;font-size:14px}#trends small{font-size:12px}.place:is(button){min-height:26px}}

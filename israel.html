@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>זוגא ישראל | דור ראשון</title>
-<link rel="stylesheet" href="gen.css"><link rel="stylesheet" href="israel.css?v=6">
+<link rel="stylesheet" href="gen.css"><link rel="stylesheet" href="israel.css?v=8">
 </head>
 <body><nav><a class="logo" dir="ltr" href="index.html">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
 <main>
@@ -27,9 +27,15 @@
 <div id="cast"></div><button id="rally" hidden>הפגנה כאן ↓</button>
 <div id="shade" hidden>המשחק בהשהיה</div>
 </div>
-<section class="panel" id="turn"><div class="row"><small id="stage"></small><b id="time"></b></div><small id="role"></small><div id="question" aria-live="polite"></div><div id="actions"></div><div id="travel" hidden><button id="toCity">לעיר · 20</button><button id="toVillage">לכפר · 20</button><button id="toGov">לממשלה · תשתית משותפת ב־50</button><button id="invest" hidden></button></div><div id="extra"></div><div id="result" aria-live="polite"></div><div id="log"></div></section>
+<section class="panel" id="turn"><div class="row"><small id="stage"></small><b id="time"></b></div><small id="role"></small><div id="question" aria-live="polite"></div><div id="actions"></div><div id="travel" hidden><button id="toCity">לעיר · 20</button><button id="toVillage">לכפר · 20</button><button id="toGov">לממשלה · תשתית משותפת ב־70</button><button id="invest" hidden></button>
+<div id="projects" hidden>
+<strong id="projectHint"></strong>
+<button id="security">ביטחון<br>הישרדות <bdi>+20</bdi></button>
+<button id="information">מידע<br><bdi>QI +0.10</bdi></button>
+<button id="welfare">רווחה<br>תמיכה <bdi>+20</bdi></button>
+</div></div><div id="extra"></div><div id="result" aria-live="polite"></div><div id="log"></div></section>
 </div>
-<div class="row instructions"><span>אתם ראש הממשלה עם כוכב הזהב. נועו בחצים, במקשי WASD או בנגיעה במפה. השקעה מקומית מוסיפה 15 לפיתוח. דרך הממשלה אפשר להוסיף 15 לשני היישובים, לשפר QI לכולם ולקבל נקודת הישרדות.</span><span>תרחיש בדיוני · כל הערכים להמחשה</span></div>
+<div class="row instructions"><span>אתם ראש הממשלה עם כוכב הזהב. נועו בחצים, במקשי WASD או בנגיעה במפה. השקעה מקומית מוסיפה 15 לפיתוח. בממשלה בוחרים תשתית ביטחון, מידע או רווחה. כל תשתית מוסיפה 15 לפיתוח של כל יישוב.</span><span>תרחיש בדיוני · כל הערכים להמחשה</span></div>
 <section class="panel">
 <div class="row"><h2>מפת היחסים בישראל</h2><small>10 קבוצות · 45 זוגות · 90 כיוונים</small></div>
 <p>לכל קבוצה מוצג ממוצע המתח היוצא וחלקו מתוך המתח המרבי האפשרי עבורה. הפגנה נפרדת מתחילה ב־50% מהמתח המרבי ומסתיימת רק מתחת ל־30%. לחצו על דמות מסומנת כדי להגיע אליה.</p><div id="trends"></div><div class="tabs" id="tabs">
@@ -51,8 +57,8 @@
 <p>אם החלטה מעניקה תוספת QI למחנה המנהיג, כל ירידות ה־QI באותה החלטה מוכפלות לפני החלת גבולות הסולם. חילונים ומסורתיים באותו צד נחשבים למחנה אחד. יתר הקבוצות מיוצגות בנפרד. מנהיג של כולם פועל ללא מכפיל.</p>
 <p>מד ההפגנה הוא סכום המתחים היוצאים חלקי סכום ערכי DR היוצאים. אם אין קיטוב המד נשאר אפס. ב־50% ומעלה הקבוצה מתחילה להפגין בנפרד. מ־30% ועד פחות מ־50% המצב הקודם נשמר. מתחת ל־30% ההפגנה מסתיימת. כדי לחדש אותה הקבוצה צריכה להגיע שוב ל־50%. תמיכה בה מוסיפה 5 לתמיכה, מפחיתה 5 מההישרדות ומעלה את ה־QI של הקבוצה ב־0.40. התנגדות הופכת את השינויים האלה. בהפגנות נפרדות ובמענה חיובי לדרישה של קבוצה יחידה, התמיכה גם מורידה 0.40 מה־QI של כל קבוצה עם DR של 0.40 ומעלה מול הקבוצה הנתמכת, בכפוף למכפיל המנהיג.</p>
 <p>בכל 60 שניות משחק מתקבל תקציב חדש של 100 והיתרה נמחקת. הזמן עובר גם בזמן בחירת תשובה. העיר והכפר מתחילים ב־70 פיתוח ומאבדים 3 בכל 10 שניות. לאחר כל ירידה, כל יישוב מתחת ל־30 גורע נקודת תמיכה, ומתחת ל־10 גם נקודת הישרדות.</p>
-<p>השקעה מקומית עולה 20 ומוסיפה 15 לפיתוח היישוב. תשתית משותפת עולה 50, מוסיפה 15 לכל יישוב, מעלה את ה־QI בכל הכיוונים ב־0.05 ומוסיפה נקודת הישרדות ללא שינוי בתמיכה. הפיתוח מוגבל ל־100.</p>
+<p>השקעה מקומית עולה 20 ומוסיפה 15 לפיתוח היישוב. תשתית משותפת עולה 70 ומוסיפה 15 לפיתוח של כל יישוב. תשתית ביטחון מוסיפה 20 להישרדות, תשתית מידע מוסיפה 0.10 ל־QI בכל 90 הכיוונים ותשתית רווחה מוסיפה 20 לתמיכה. הפיתוח, ההישרדות והתמיכה מוגבלים ל־100 ו־QI מוגבל ל־1 לכל היותר.</p>
 <p>השקעה בכפר מוסיפה 0.10 ל-QI של ערבים, דרוזים, בדואים וחילונים משמאל ומפחיתה 0.10 אצל חילונים ומסורתיים מימין ומתיישבים. בעיר הכיוונים מתהפכים. אין שינוי ישיר בניקוד מהשקעות. בהפגנות לאחר הראשונה השינוי הוא 0.40 בכל כיוון יוצא של הקבוצות המושפעות, בגבולות מינוס 1 עד 1. הקיטוב נשאר קבוע.</p>
 <p>שיתוף פעולה עם החרדים, עצירת הריסות ותמיכה בשוויון מוסיפים 5 להישרדות ומפחיתים 5 מתמיכה. בחירה הפוכה הופכת את הניקוד. המשך ההריסות מעלה QI בשתי קבוצות הימין ואצל המתיישבים. דחיית השוויון מעלה QI בקבוצות עם DR של 0.40 ומעלה מול הערבים. במפגשי השיח הנוספים אותו ניקוד חל על הקשבה מול דחייה. התגובות הוגדרו לתרחיש הבדיוני בלבד.</p></details></section>
 </main><footer>דור ראשון · תורת זוגא · נדב טלר</footer>
-<script src="israel.js?v=7"></script></body></html>
+<script src="israel.js?v=8"></script></body></html>

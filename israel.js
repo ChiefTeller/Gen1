@@ -92,7 +92,7 @@ const events=[
  {who:[6],title:'הפגנת ערבים',text:'״אנחנו רוצים יחס שווה״',yes:'לתמוך ביחס שווה',no:'לשמור על יחס מפלה'},
  generic(5),generic(7),generic(9)
 ];
-const costs={gov:50,town:20,village:20};
+const costs={gov:70,town:20,village:20};
 let budget,development,cycle;
 const places={gov:{x:400,y:145,label:'בתשתיות משותפות'},town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
 let eventNo,previous,result,arrived;
@@ -135,9 +135,20 @@ const mean=(m,i)=>ids.reduce((v,j)=>v+(i===j?0:dr[i][j]*(1-m[i][j])/2),0)/9;
 const oldPair=(i,j)=>(dr[i][j]*(1-previous[i][j])+dr[j][i]*(1-previous[j][i]))/4;
 const limit=v=>Math.max(-1,Math.min(1,Math.round(100*v)/100));
 const sign=n=>n>0?'+'+n:String(n);
+const projects={
+ security:{label:'תשתית ביטחון',life:20,support:0,info:0},
+ information:{label:'תשתית מידע',life:0,support:0,info:.1},
+ welfare:{label:'תשתית רווחה',life:0,support:20,info:0}
+};
 function investmentButton(){
  const btn=$('invest');
- btn.hidden=!arrived||!moving();
+ const atGov=arrived==='gov'&&moving();
+ $('projects').hidden=!atGov;
+ if(atGov){
+  for(const key of Object.keys(projects))$(key).disabled=budget<costs.gov;
+  $('projectHint').textContent=budget<costs.gov?'חסרות '+(costs.gov-budget)+' יחידות תקציב לתשתית משותפת':'בחרו תשתית ב־70 · כל בחירה מוסיפה 15 לעיר ולכפר';
+ }
+ btn.hidden=!arrived||!moving()||atGov;
  if(btn.hidden)return;
  const cost=costs[arrived];
  btn.disabled=budget<cost;
@@ -300,15 +311,17 @@ function showChanges(label){
  if(i!==undefined)selected=[i,ids.find(j=>previous[i][j]!==qi[i][j])];
  ui();renderData()
 }
-function invest(){
+function invest(key){
  if(!moving()||!arrived||budget<costs[arrived])return;
+ const project=arrived==='gov'&&Object.hasOwn(projects,key)?projects[key]:null;
+ if(arrived==='gov'?!project:key!==undefined)return;
  budget-=costs[arrived];
  if(arrived==='gov'){
   before();
   for(const k of ['town','village'])development[k]=points(development[k]+15);
-  apply(ids.map(i=>[i,.05]));
-  score('תשתית משותפת',0,1);
-  showChanges('תשתית משותפת · פיתוח לשני היישובים');
+  apply(project.info?ids.map(i=>[i,project.info]):[]);
+  score(project.label,project.support,project.life);
+  showChanges(project.label+' · פיתוח לשני היישובים');
   return
  }
  development[arrived]=points(development[arrived]+15);
@@ -367,7 +380,8 @@ $('actions').onclick=e=>{
 $('gov').onclick=$('toGov').onclick=()=>travel('gov');
 $('town').onclick=$('toCity').onclick=()=>travel('town');
 $('village').onclick=$('toVillage').onclick=()=>travel('village');
-$('invest').onclick=invest;
+$('invest').onclick=()=>invest();
+for(const key of Object.keys(projects))$(key).onclick=()=>invest(key);
 $('rally').onclick=walk;$('reset').onclick=reset;
 $('pause').onclick=()=>{paused=!paused;keys={};oldTime=0;ui()};
 $('map').onclick=e=>{

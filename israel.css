@@ -62,3 +62,8 @@ details{padding:12px;background:#f6f6ee;border-radius:13px}details p{margin:8px 
 .fiscal progress::-webkit-progress-bar{background:#bdd9cc}
 #travel #toGov{grid-column:1/-1;background:#fff0c2;color:#65480a}
 #travel #invest:disabled{background:#e6e6e6;color:#595959;cursor:default}
+#projects{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+#projectHint{grid-column:1/-1;font-size:14px;padding:4px}
+#projects button{border-radius:12px;padding:10px 2px;font-size:14px;line-height:1.55;background:#174b60;color:white}
+#projects button:hover{background:#176b62}
+#projects button:disabled{background:#eee;color:#666;cursor:default}

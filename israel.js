@@ -94,7 +94,7 @@ const events=[
 ];
 const places={town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
 let eventNo,previous,result,arrived;
-const permanent=new Set();
+const activeProtests=new Set();
 let visit,resume,amplified;
 const bloc=i=>camps.find(c=>c.includes(i))||[i];
 function pressure(i){
@@ -102,7 +102,7 @@ function pressure(i){
  return cap?9*mean(qi,i)/cap:0
 }
 function go(i){
- if(!moving()||!permanent.has(i))return;
+ if(!moving()||!activeProtests.has(i))return;
  visit=i;destination=null;keys={}
 }
 const current=()=>events[eventNo%events.length];
@@ -129,10 +129,10 @@ function ui(){
  const btn=(act,label,cls='')=>'<button data-action="'+act+'" class="'+cls+'">'+label+'</button>';
  const ev=current();
  for(const p of people)if(p.i!==10){
-  p.el.disabled=!moving()||!permanent.has(p.i);
-  p.el.classList.toggle('strike',permanent.has(p.i))
+  p.el.disabled=!moving()||!activeProtests.has(p.i);
+  p.el.classList.toggle('strike',activeProtests.has(p.i))
  }
- $('extra').innerHTML=moving()&&permanent.size?'<strong>הפגנות קבועות · לבחירתכם</strong>'+[...permanent].map(i=>btn(i,groups[i])).join(''):'';
+ $('extra').innerHTML=moving()&&activeProtests.size?'<strong>הפגנות נפרדות · לבחירתכם</strong>'+[...activeProtests].map(i=>btn(i,groups[i]+' · '+Number((100*pressure(i)).toFixed(2))+'%')).join(''):'';
  let title,body,options='';
  $('stage').textContent=phase==='choose'?'01 / הקמת ממשלה':'הפגנה '+(eventNo+1)+' · '+(phase==='wait'?'בדרך':phase==='rally'?'ברחוב':'החלטה');
  $('role').textContent=phase==='choose'?'':(leader===null?'מנהיג של כולם · ללא מכפיל':'ייצוג · '+groups[leader]);
@@ -177,7 +177,7 @@ function ui(){
  renderScores();draw()
 }
 function reset(){
- phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;permanent.clear();visit=resume=null;
+ phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;activeProtests.clear();visit=resume=null;
  result='';
  survival=75;support=50;logs=[];qi=matrix(()=>.4);mode='pair';selected=[0,1];
  $('cast').replaceChildren();people=initial.map((_,i)=>actor(i));ui();renderData()
@@ -213,7 +213,13 @@ function apply(effects){
  for(const [i,n,targets] of effects)change(i,n*(boost&&n<0?2:1),targets)
 }
 function showChanges(label){
- for(const i of ids)if(pressure(i)>=.5-1e-10)permanent.add(i);
+ const ended=[];
+ for(const i of ids){
+  const level=pressure(i);
+  if(level>=.5-1e-10)activeProtests.add(i);
+  else if(level<.3-1e-10&&activeProtests.delete(i))ended.push(groups[i])
+ }
+ if(visit!==null&&!activeProtests.has(visit))visit=null;
  if(!survival){phase='over';destination=visit=null;keys={};people.forEach(p=>p.el.classList.toggle('walk',false))}
  const up=[],down=[];
  for(const i of ids){
@@ -223,6 +229,7 @@ function showChanges(label){
  }
  const now=aggregate().value;
  result=label+(amplified?' · פגיעה כפולה ב־QI':'')+' · מתח משוקלל מ-'+fmt(base)+' ל-'+fmt(now)+'. '+(up.length?'המתח עלה אצל '+up.join(', ')+'. ':'')+(down.length?'המתח ירד אצל '+down.join(', ')+'.':'')+(!up.length&&!down.length?'המתח נשאר קבוע.':'');
+ if(ended.length)result+=' סיימו להפגין בנפרד — '+ended.join(', ')+'.';
  mode='dir';
  const i=ids.find(i=>ids.some(j=>previous[i][j]!==qi[i][j]));
  if(i!==undefined)selected=[i,ids.find(j=>previous[i][j]!==qi[i][j])];

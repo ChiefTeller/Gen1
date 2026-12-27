@@ -8,7 +8,7 @@ const initial=[[95,174],[690,166],[100,320],[700,318],[223,213],[576,213],[96,43
 const protest=[[215,283],[585,283],[269,352],[531,352]];
 const colors=['#5a70d0','#ca573d','#5a70d0','#ca573d','#2d3948','#ae682e','#13866d','#8d528a','#b18b26','#34849b','#214768'];
 const fmt=x=>x.toFixed(3);
-const points=x=>Math.min(100,Math.max(1,x));
+const points=x=>Math.min(100,Math.max(0,x));
 const matrix=fn=>ids.map(i=>ids.map(j=>fn(i,j)));
 function baseline(i,j){
  if(i===j)return 0;
@@ -94,7 +94,29 @@ const events=[
 ];
 const places={town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
 let eventNo,previous,result,arrived;
-const activeProtests=new Set();
+const activeProtests=new Set(), peakSeconds=new Map();
+const ending=()=>support===0?'התמיכה בך נעלמה, סולקת מתפקיד ראש הממשלה':'מתח שיא, המדינה לא שרדה';
+function checkEnd(){
+ if(survival&&support)return;
+ phase='over';destination=visit=null;keys={};people.forEach(p=>p.el.classList.toggle('walk',false))
+}
+function peakWarning(){
+ const warning=$('peak');
+ warning.hidden=!peakSeconds.size||phase==='over';
+ if(!warning.hidden)warning.textContent='מתח של 100% · כל קבוצה מורידה נקודת הישרדות כל 10 שניות. הזמן עד לירידה הבאה — '+[...peakSeconds].map(([i,t])=>groups[i]+' ('+Math.ceil(10-t)+' שנ׳)').join(' · ')
+}
+function drain(dt){
+ let loss=0,refresh=false;
+ for(const [i,t] of peakSeconds){
+  const n=Math.floor((t+dt+1e-9)/10),next=Math.max(0,t+dt-10*n);
+  peakSeconds.set(i,next);loss+=n;
+  if(Math.floor(t)!==Math.floor(next))refresh=true
+ }
+ if(loss){
+  score('מתח של 100%',0,-loss);checkEnd();ui()
+ }else if(refresh)peakWarning()
+}
+const rivals=team=>ids.filter(j=>!team.includes(j)&&team.some(i=>dr[j][i]>=.4));
 let visit,resume,amplified;
 const bloc=i=>camps.find(c=>c.includes(i))||[i];
 function pressure(i){
@@ -138,9 +160,9 @@ function ui(){
  $('role').textContent=phase==='choose'?'':(leader===null?'מנהיג של כולם · ללא מכפיל':'ייצוג · '+groups[leader]);
  $('time').textContent=phase==='wait'?Math.ceil(10-elapsed)+' s':'';
  $('actions').classList.toggle('groups',phase==='choose');
- $('pause').hidden=!['wait','rally'].includes(phase);
+ peakWarning();$('pause').hidden=['choose','over'].includes(phase);
  $('pause').textContent=paused?'המשך':'השהיה';$('shade').hidden=!paused&&phase!=='over';
- $('shade').textContent=phase==='over'?'הרסת את המדינה':'המשחק בהשהיה';
+ $('shade').textContent=phase==='over'?ending():'המשחק בהשהיה';
  $('rally').hidden=phase!=='rally'||paused;
  $('travel').hidden=!moving();
  $('village').disabled=$('town').disabled=!moving();
@@ -148,11 +170,13 @@ function ui(){
   title='תחבר!';body='איזו קבוצה אתם מייצגים? בחירה בקבוצה מוסיפה 5 תמיכה ומפחיתה 2 הישרדות. מנהיג של כולם מאבד 5 תמיכה ומקבל 5 הישרדות. כשהחלטה מיטיבה עם המחנה שלכם, הפגיעה ב-QI של מי שמפסיד מוכפלת. למנהיג של כולם אין מכפיל.';
   options=groups.map((g,i)=>btn(i,g)).join('')+btn(10,'מנהיג של כולם','everyone');
  }else if(phase==='over'){
-  $('stage').textContent='סוף המשחק';title='הרסת את המדינה';body='סיכויי ההישרדות הגיעו לאפס.';
+  $('stage').textContent='סוף המשחק';title=ending();body=support?'סיכויי ההישרדות הגיעו לאפס.':'התמיכה הציבורית הגיעה לאפס.';
   options=btn('restart','להתחיל מהתחלה','peace')
  }else if(phase==='visit'){
   $('stage').textContent='הפגנה נפרדת';title='הפגנת '+groups[visit];
   body='תמיכה בהפגנה תוסיף 5 לתמיכה הציבורית ותפחית 5 מההישרדות. התנגדות תהפוך את הניקוד.';
+  const affected=rivals([visit]);
+  body+=affected.length?' תמיכה תוריד QI אצל '+affected.map(j=>groups[j]).join(', ')+'.':' אין קבוצה עם DR של 0.40 ומעלה מול המפגינים.';
   options=btn('back','לתמוך בהפגנה')+btn('oppose','להתנגד להפגנה')+btn('leave','להמשיך בלי להתערב','secondary')
  }else if(phase==='wait'){
   title=eventNo?'ההפגנה הבאה':'הממשלה יצאה לדרך';
@@ -177,7 +201,7 @@ function ui(){
  renderScores();draw()
 }
 function reset(){
- phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;activeProtests.clear();visit=resume=null;
+ phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;activeProtests.clear();peakSeconds.clear();visit=resume=null;
  result='';
  survival=75;support=50;logs=[];qi=matrix(()=>.4);mode='pair';selected=[0,1];
  $('cast').replaceChildren();people=initial.map((_,i)=>actor(i));ui();renderData()
@@ -216,11 +240,13 @@ function showChanges(label){
  const ended=[];
  for(const i of ids){
   const level=pressure(i);
+  if(level<1-1e-10)peakSeconds.delete(i);
+  else if(!peakSeconds.has(i))peakSeconds.set(i,0);
   if(level>=.5-1e-10)activeProtests.add(i);
   else if(level<.3-1e-10&&activeProtests.delete(i))ended.push(groups[i])
  }
  if(visit!==null&&!activeProtests.has(visit))visit=null;
- if(!survival){phase='over';destination=visit=null;keys={};people.forEach(p=>p.el.classList.toggle('walk',false))}
+ checkEnd();
  const up=[],down=[];
  for(const i of ids){
   const diff=mean(qi,i)-mean(previous,i);
@@ -250,13 +276,13 @@ function decide(action){
  if(phase==='speech'){
   const good=action==='peace';
   apply([...camps[side].map(i=>[i,.6,camps[1-side]]),
-         ...camps[1-side].map(i=>[i,good ? .6 : -.6,camps[side]])]);
+         ...(good?camps[1-side]:rivals(camps[side])).map(i=>[i,good ? .6 : -.6,camps[side]])]);
   ds=good?-2:4;dv=good?0:-5;
   label=good?'שיתוף פעולה':'נאום עימות'
  }else{
   const good=action==='yes',delta=good ? .4 : -.4;
   label=ev[action];ds=good?-5:5;dv=-ds;
-  const opposite=i===8?right:i===6?ids.filter(j=>j!==6&&dr[j][6]>.4):[];
+  const opposite=good?rivals([i]):i===8?right:i===6?rivals([i]):[];
   apply([[i,delta],...opposite.map(j=>[j,-delta])])
  }
  score(label,ds,dv);
@@ -275,7 +301,7 @@ function respond(a){
  phase=resume;resume=visit=null;oldTime=0;
  if(a==='leave'){ui();return}
  const yes=a==='back',label=(yes?'תמיכה בהפגנת ':'התנגדות להפגנת ')+groups[i];
- before();apply([[i,yes ? .4 : -.4]]);
+ before();apply([[i,yes ? .4 : -.4],...(yes?rivals([i]).map(j=>[j,-.4]):[])]);
  score(label,yes?5:-5,yes?-5:5);
  showChanges(label)
 }
@@ -345,7 +371,10 @@ function tick(dt){
 }
 function frame(now){
  const dt=oldTime?(now-oldTime)/1000:0;oldTime=now;
- if(moving()&&!document.hidden)tick(dt);
+ if(!document.hidden&&!paused&&phase!=='choose'&&phase!=='over'){
+  if(peakSeconds.size)drain(dt);
+  if(moving())tick(dt)
+ }
  requestAnimationFrame(frame)
 }
 reset();requestAnimationFrame(frame)

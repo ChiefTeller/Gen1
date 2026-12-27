@@ -92,7 +92,9 @@ const events=[
  {who:[6],title:'הפגנת ערבים',text:'״אנחנו רוצים יחס שווה״',yes:'לתמוך ביחס שווה',no:'לשמור על יחס מפלה'},
  generic(5),generic(7),generic(9)
 ];
-const places={town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
+const costs={gov:50,town:20,village:20};
+let budget,development,cycle;
+const places={gov:{x:400,y:145,label:'בתשתיות משותפות'},town:{x:128,y:114,label:'בעיר'},village:{x:672,y:114,label:'בכפר'}};
 let eventNo,previous,result,arrived;
 const activeProtests=new Set(), peakSeconds=new Map();
 const ending=()=>support===0?'התמיכה בך נעלמה, סולקת מתפקיד ראש הממשלה':'מתח שיא, המדינה לא שרדה';
@@ -133,6 +135,46 @@ const mean=(m,i)=>ids.reduce((v,j)=>v+(i===j?0:dr[i][j]*(1-m[i][j])/2),0)/9;
 const oldPair=(i,j)=>(dr[i][j]*(1-previous[i][j])+dr[j][i]*(1-previous[j][i]))/4;
 const limit=v=>Math.max(-1,Math.min(1,Math.round(100*v)/100));
 const sign=n=>n>0?'+'+n:String(n);
+function investmentButton(){
+ const btn=$('invest');
+ btn.hidden=!arrived||!moving();
+ if(btn.hidden)return;
+ const cost=costs[arrived];
+ btn.disabled=budget<cost;
+ btn.textContent='להשקיע '+places[arrived].label+' · '+cost+(btn.disabled?' · חסר תקציב':'')
+}
+function renderBudget(){
+ $('cash').textContent=budget;
+ $('renew').textContent=Math.ceil(60-cycle)+' שנ׳ לחידוש';
+ for(const k of ['town','village']){
+  const d=development[k];
+  $(k+'Value').textContent=d;
+  $(k+'Bar').value=d;
+  $(k+'Bar').style.setProperty('--ink',d<10?'#db5037':d<30?'#e79725':'#178175');
+  $(k+'Risk').textContent=d<10?'תמיכה והישרדות ↓':d<30?'תמיכה ↓':''
+ }
+ investmentButton()
+}
+function economy(dt){
+ const prev=cycle;
+ cycle+=dt;
+ let due=Math.floor((cycle+1e-9)/10)-Math.floor((prev+1e-9)/10);
+ if(!due&&Math.floor(prev)===Math.floor(cycle))return;
+ if(cycle>=60-1e-9){
+  cycle=Math.max(0,cycle-60*Math.floor((cycle+1e-9)/60));
+  budget=100
+ }
+ while(due-->0&&phase!=='over'){
+  let ds=0,dv=0;
+  for(const k of ['town','village']){
+   const d=development[k]=points(development[k]-3);
+   if(d<30)ds--;
+   if(d<10)dv--
+  }
+  if(ds){score('מחסור בפיתוח',ds,dv);checkEnd();ui()}
+ }
+ renderBudget()
+}
 function draw(){
  for(const p of people){
   p.el.style.left=p.x/8+'%';p.el.style.top=p.y/5.6+'%';
@@ -141,11 +183,7 @@ function draw(){
  }
  const me=people[10];
  const place=Object.keys(places).find(k=>Math.hypot(me.x-places[k].x,me.y-places[k].y)<93);
- if(arrived!==place){
-  arrived=place;
-  $('invest').textContent=place?'להשקיע '+places[place].label:'';
- }
- $('invest').hidden=!place||!moving()
+ if(arrived!==place){arrived=place;investmentButton()}
 }
 function ui(){
  const btn=(act,label,cls='')=>'<button data-action="'+act+'" class="'+cls+'">'+label+'</button>';
@@ -165,7 +203,7 @@ function ui(){
  $('shade').textContent=phase==='over'?ending():'המשחק בהשהיה';
  $('rally').hidden=phase!=='rally'||paused;
  $('travel').hidden=!moving();
- $('village').disabled=$('town').disabled=!moving();
+ $('gov').disabled=$('village').disabled=$('town').disabled=!moving();
  if(phase==='choose'){
   title='תחבר!';body='איזו קבוצה אתם מייצגים? בחירה בקבוצה מוסיפה 5 תמיכה ומפחיתה 2 הישרדות. מנהיג של כולם מאבד 5 תמיכה ומקבל 5 הישרדות. כשהחלטה מיטיבה עם המחנה שלכם, הפגיעה ב-QI של מי שמפסיד מוכפלת. למנהיג של כולם אין מכפיל.';
   options=groups.map((g,i)=>btn(i,g)).join('')+btn(10,'מנהיג של כולם','everyone');
@@ -180,7 +218,7 @@ function ui(){
   options=btn('back','לתמוך בהפגנה')+btn('oppose','להתנגד להפגנה')+btn('leave','להמשיך בלי להתערב','secondary')
  }else if(phase==='wait'){
   title=eventNo?'ההפגנה הבאה':'הממשלה יצאה לדרך';
-  body=ev.title+' בעוד כמה שניות. אפשר לנסוע לעיר או לכפר ולהשקיע שוב ושוב.';
+  body=ev.title+' בעוד כמה שניות. השקיעו בעיר או בכפר, או גשו לממשלה לתשתית משותפת.';
  }else if(phase==='rally'){
   title=ev.title;body=ev.text+' התקרבו למעבר החצייה כדי להגיב.';
   options=btn('walk','ללכת להפגנה')
@@ -198,11 +236,12 @@ function ui(){
  $('actions').innerHTML=options;
  $('result').textContent=result;
  $('log').innerHTML=logs.slice(0,3).map(t=>'<div>'+t+'</div>').join('');
- renderScores();draw()
+ renderScores();draw();renderBudget()
 }
 function reset(){
  phase='choose';keys={};oldTime=0;paused=false;elapsed=eventNo=0;side=leader=destination=previous=null;activeProtests.clear();peakSeconds.clear();visit=resume=null;
  result='';
+ cycle=0;budget=100;development={town:70,village:70};arrived=null;
  survival=75;support=50;logs=[];qi=matrix(()=>.4);mode='pair';selected=[0,1];
  $('cast').replaceChildren();people=initial.map((_,i)=>actor(i));ui();renderData()
 }
@@ -262,7 +301,17 @@ function showChanges(label){
  ui();renderData()
 }
 function invest(){
- if(!moving()||!arrived)return;
+ if(!moving()||!arrived||budget<costs[arrived])return;
+ budget-=costs[arrived];
+ if(arrived==='gov'){
+  before();
+  for(const k of ['town','village'])development[k]=points(development[k]+15);
+  apply(ids.map(i=>[i,.05]));
+  score('תשתית משותפת',0,1);
+  showChanges('תשתית משותפת · פיתוח לשני היישובים');
+  return
+ }
+ development[arrived]=points(development[arrived]+15);
  const delta=arrived==='village' ? .1 : -.1;
  before();
  apply([...villageSide.map(i=>[i,delta]),...right.map(i=>[i,-delta])]);
@@ -287,7 +336,7 @@ function decide(action){
  }
  score(label,ds,dv);
 
- side=null;eventNo++;elapsed=oldTime=0;phase='wait';destination={x:400,y:207};keys={};
+ side=null;eventNo++;elapsed=0;phase='wait';destination={x:400,y:207};keys={};
  showChanges(label)
 }
 function score(label,ds,dv){
@@ -298,7 +347,7 @@ function score(label,ds,dv){
 }
 function respond(a){
  const i=visit;
- phase=resume;resume=visit=null;oldTime=0;
+ phase=resume;resume=visit=null;
  if(a==='leave'){ui();return}
  const yes=a==='back',label=(yes?'תמיכה בהפגנת ':'התנגדות להפגנת ')+groups[i];
  before();apply([[i,yes ? .4 : -.4],...(yes?rivals([i]).map(j=>[j,-.4]):[])]);
@@ -315,6 +364,7 @@ $('actions').onclick=e=>{
  else if(phase==='side')choose(+a);
  else decide(a)
 };
+$('gov').onclick=$('toGov').onclick=()=>travel('gov');
 $('town').onclick=$('toCity').onclick=()=>travel('town');
 $('village').onclick=$('toVillage').onclick=()=>travel('village');
 $('invest').onclick=invest;
@@ -372,7 +422,8 @@ function tick(dt){
 function frame(now){
  const dt=oldTime?(now-oldTime)/1000:0;oldTime=now;
  if(!document.hidden&&!paused&&phase!=='choose'&&phase!=='over'){
-  if(peakSeconds.size)drain(dt);
+  economy(dt);
+  if(phase!=='over'&&peakSeconds.size)drain(dt);
   if(moving())tick(dt)
  }
  requestAnimationFrame(frame)

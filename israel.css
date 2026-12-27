@@ -54,3 +54,11 @@ details{padding:12px;background:#f6f6ee;border-radius:13px}details p{margin:8px 
 #extra:not(:empty){display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 #extra strong{width:100%;color:#943726}
 #extra button{background:#ffeadb;color:#872f20;padding:6px 9px}
+.fiscal{background:#e0f1e9;color:#123e3b;border:1px solid #bfdcd0;margin-top:-5px}
+.fiscal div+div{border-color:#b5d6c9}
+.fiscal small{display:block;clear:both;font-size:12px;line-height:1.3;padding-top:4px;color:#993525}
+.fiscal #renew{color:#155954}
+.fiscal progress{background:#bdd9cc;margin-top:8px;clear:both}
+.fiscal progress::-webkit-progress-bar{background:#bdd9cc}
+#travel #toGov{grid-column:1/-1;background:#fff0c2;color:#65480a}
+#travel #invest:disabled{background:#e6e6e6;color:#595959;cursor:default}

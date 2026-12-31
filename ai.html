@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI ZUGA | GEN1</title>
+<link rel="stylesheet" href="gen.css">
+<style>
+main{width:min(700px,92%);padding-bottom:28px}header{padding:clamp(26px,6vh,64px) 0 18px}
+h1{font:800 clamp(44px,9vw,68px)/1 Arial;letter-spacing:-.065em;margin:12px 0}
+header p{font-size:18px}svg{width:160px;display:block;margin:auto}
+#status{text-align:center;font-size:15px;margin:12px auto 18px;color:#805021}
+form{padding:14px;background:#fffefa;border:1px solid #b2cdc4;box-shadow:0 10px 28px #143d400b;border-radius:24px}
+textarea{display:block;resize:vertical;width:100%;font:18px/1.5 Arial;color:inherit;background:none;border:0;padding:6px}
+button:disabled{opacity:.5;cursor:default}small{font-weight:400;color:#466264}
+details{background:#fffefa;border-radius:17px;border:1px solid #143d4020;padding:14px 18px;margin:10px auto}
+summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
+#log p{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#123537}
+#log .ask{background:#d9eee6;border-radius:18px;max-width:88%;width:fit-content}
+#log{max-height:45dvh;overflow:auto}#log:not(:empty)~header{display:none}
+#clear{background:transparent;color:#166353}.notes{font-size:14px;text-align:center;margin:15px 0}
+</style>
+<nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
+<main>
+<div id="log" role="log" aria-label="השיחה"></div>
+<header>
+<svg viewBox="0 0 200 94" aria-hidden="true">
+<g fill="none" stroke-width="2.4" transform="translate(100 47)">
+<g id="rings"></g></g><circle cx="100" cy="47" r="5" fill="#133f43"/></svg>
+<h1 dir="ltr">AI ZUGA</h1>
+<p>מה תרצו להבין דרך זוגא?</p>
+</header>
+<p id="status" role="status">השיחה עדיין לא פעילה. בינתיים אפשר לעיין בקאנון למטה.</p>
+<form>
+<textarea id="question" rows="3" dir="auto" aria-label="הודעה" placeholder="כתבו שאלה…" maxlength="1200" disabled></textarea>
+<div class="row"><button id="send" disabled>שליחה ←</button><button type="button" id="clear" hidden>שיחה חדשה</button><small>עד 10 שאלות ביום לרשת</small></div>
+</form>
+<p class="notes">בשליחה, השאלה וההקשר האחרון מועברים ל-OpenAI. הימנעו מפרטים מזהים. תשובות הבינה עלולות לכלול טעויות.</p>
+<section aria-label="מהקאנון">
+<details><summary>מהו מבנה זוגא?</summary><p dir="ltr">Z = (Z₁, Z₂, R, τ, I, P)</p><p>שתי תופעות, היחסים ביניהן, המתח, המידע ומרחב האפשרויות. · קאנון V2, סעיפים 1–2</p></details>
+<details><summary>מהו מרחב האפשרויות המאובחנות?</summary><p>האפשרויות שאנו מצליחים לזהות (Pᴰ) נכללות במרחב האפשרויות (P). · סעיף 6</p></details>
+<details><summary>מהו עוגן?</summary><p>תופעה שהמתח היוצא ממנה הוא אפס. · סעיף 22</p></details>
+</section>
+</main>
+<script type="module">
+const endpoint = ""; // Set only after verifying the private Worker deployment.
+const $=id=>document.getElementById(id)
+for(let i=0;i<18;i++){
+ const oval=document.createElementNS("http://www.w3.org/2000/svg","ellipse")
+ const side=i%2?1:-1
+ for(const [key,value] of Object.entries({cx:side*42,cy:0,rx:43,ry:40-3*Math.floor(i/2),stroke:side>0?'#d97635':'#148071',transform:'rotate('+side*(Math.floor(i/2)-4)*3+' '+side*42+' 0)'}))oval.setAttribute(key,value)
+ $('rings').append(oval)
+}
+const q=$('question'), log=$('log'), status=$('status'), send=$('send'), clear=$('clear')
+let history=[], ready=false, busy=false
+function add(body,cls){
+ const el=document.createElement('p')
+ el.className=cls;el.dir='auto';el.textContent=body;log.append(el);log.scrollTop=log.scrollHeight
+}
+function state(message,enabled){
+ status.textContent=message;ready=enabled;q.disabled=send.disabled=!enabled
+ clear.hidden=!history.length;clear.disabled=busy
+}
+if(endpoint)state('השיחה זמינה',true)
+clear.onclick=()=>{history=[];log.replaceChildren();clear.hidden=true;q.value=''}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const input=q.value.trim()
+ if(!ready||busy||!input)return
+ busy=true;state('מכין תשובה…',false)
+ try{
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,history}),signal:AbortSignal.timeout(65000)})
+  if(!r.ok){
+   if(r.status===402)return state('מכסת השימוש באתר הסתיימה.',false)
+   if(r.status===429)return state('הגעתם למגבלת השימוש ברשת זו. נסו שוב מאוחר יותר.',true)
+   throw Error()
+  }
+  const {answer}=await r.json()
+  if(!answer)throw Error()
+  add(input,'ask');add(answer,'reply');q.value=''
+  history=[...history,input,answer].slice(-6)
+  state('',true)
+ }catch{state('לא התקבלה תשובה. הטקסט נשמר בתיבה לניסיון נוסף.',true)}
+ finally{busy=false;clear.disabled=false}
+}
+</script>
+</html>

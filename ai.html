@@ -17,7 +17,15 @@ details{background:#fffefa;border-radius:17px;border:1px solid #143d4020;padding
 summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
 #log p{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#123537}
 #log .ask{background:#d9eee6;border-radius:18px;max-width:88%;width:fit-content}
-#log{max-height:45dvh;overflow:auto}#log:not(:empty)~header{display:none}
+#log{max-height:55dvh;overflow:auto;scroll-margin-top:12px}
+#log .reply{padding:10px 14px 16px;overflow-wrap:anywhere;line-height:1.65}
+#log .reply p{padding:0;margin:0 0 .85em}
+#log .reply strong,#log .reply li::marker{color:#105e53;font-weight:700}
+#log .reply :is(ol,ul){padding-inline-start:1.6em;margin:.4em 0 1em}
+#log .reply li+li{margin-top:.45em}
+#log .reply h3{font-size:1.15em;margin:.65em 0 .25em}
+#log .reply code{direction:ltr;unicode-bidi:isolate;background:#e6efe9;padding:2px 4px}
+@media(max-width:600px){#question{height:76px}form small{width:100%}}#log:not(:empty)~header{display:none}
 #clear{background:transparent;color:#166353}.notes{font-size:14px;text-align:center;margin:15px 0}
 </style>
 <nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
@@ -53,9 +61,52 @@ for(let i=0;i<18;i++){
 }
 const q=$('question'), log=$('log'), status=$('status'), send=$('send'), clear=$('clear')
 let history=[], ready=false, busy=false
+function inline(parent,text){
+ const pattern=/\*\*([^*]+?)\*\*|__([^_]+?)__|\x60([^\x60]+)\x60/g
+ let start=0
+ for(const m of text.matchAll(pattern)){
+  parent.append(text.slice(start,m.index))
+  const node=document.createElement(m[3]?'code':'strong')
+  node.textContent=m[1]??m[2]??m[3]
+  parent.append(node)
+  start=m.index+m[0].length
+ }
+ parent.append(text.slice(start))
+}
+function formatReply(el,body){
+ let block=null
+ for(const line of body.trim().split(/\r?\n/)){
+  if(!line.trim()){block=null;continue}
+  const item=line.match(/^\s*(?:(\d{1,4})[.)]|[-*•])\s+(.+)/)
+  const heading=line.match(/^#{1,6}\s+(.+)/)
+  const kind=item?(item[1]?'ol':'ul'):heading?'h3':'p'
+  if(block?.localName!==kind||heading){
+   block=document.createElement(kind)
+   if(kind==='ol')block.start=Number(item[1])
+   el.append(block)
+  }
+  if(item){
+   const li=document.createElement('li')
+   inline(li,item[2]);block.append(li)
+  }else{
+   if(block.childNodes.length)block.append(document.createElement('br'))
+   inline(block,heading?heading[1]:line)
+  }
+ }
+}
 function add(body,cls){
- const el=document.createElement('p')
- el.className=cls;el.dir='auto';el.textContent=body;log.append(el);log.scrollTop=log.scrollHeight
+ const el=document.createElement(cls==='ask'?'p':'div')
+ el.className=cls;el.dir='auto'
+ if(cls==='ask')el.textContent=body
+ else formatReply(el,body)
+ log.append(el)
+ if(cls==='reply'){
+  q.blur()
+  requestAnimationFrame(()=>{
+   log.scrollTop=el.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop
+   if(log.getBoundingClientRect().top<0)log.scrollIntoView({block:'start'})
+  })
+ }
 }
 function state(message,enabled){
  status.textContent=message;ready=enabled;q.disabled=send.disabled=!enabled

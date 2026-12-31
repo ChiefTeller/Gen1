@@ -43,7 +43,7 @@ summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
 </section>
 </main>
 <script type="module">
-const endpoint = ""; // Set only after verifying the private Worker deployment.
+const endpoint = "https://gen1-zuga.nadavtlr.workers.dev/chat";
 const $=id=>document.getElementById(id)
 for(let i=0;i<18;i++){
  const oval=document.createElementNS("http://www.w3.org/2000/svg","ellipse")
@@ -61,7 +61,13 @@ function state(message,enabled){
  status.textContent=message;ready=enabled;q.disabled=send.disabled=!enabled
  clear.hidden=!history.length;clear.disabled=busy
 }
-if(endpoint)state('השיחה זמינה',true)
+async function checkServer(){
+ try{
+  const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(9000)})
+  if(r.status===204)state('השיחה זמינה',true)
+ }catch{}
+}
+checkServer()
 clear.onclick=()=>{history=[];log.replaceChildren();clear.hidden=true;q.value=''}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
@@ -71,6 +77,7 @@ document.querySelector('form').onsubmit=async e=>{
  try{
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,history}),signal:AbortSignal.timeout(65000)})
   if(!r.ok){
+   if(r.status===503)return state('השירות אינו זמין כרגע. נסו לרענן את העמוד מאוחר יותר.',false)
    if(r.status===402)return state('מכסת השימוש באתר הסתיימה.',false)
    if(r.status===429)return state('הגעתם למגבלת השימוש ברשת זו. נסו שוב מאוחר יותר.',true)
    throw Error()

@@ -76,7 +76,7 @@ nav{height:45px;font-size:14px}.top{margin:9px 0}.logo{font-size:20px}
 .stat.low b{color:#b63525}
 .stat.low .bar i{background:#c73828}
 h1 small{font-size:15px;vertical-align:middle;letter-spacing:0;padding:4px 10px;background:#dceae0;border-radius:15px}
-#rule{color:#476363;font-size:14px;margin:10px auto 0}
+
 #tip{font-size:15px}
 #roster{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
 .chip{font-size:14px;border-radius:12px;color:#163942;border:1px solid #c7d4cd;background:#fff;padding:5px 9px;min-height:34px;margin-bottom:5px}
@@ -89,17 +89,17 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 #choices button:only-child{justify-content:center}#panel[data-result=win]{background:#e5f7e7}
 #panel[data-result=love],#panel[data-result=order]{background:#fff0de}
 #panel[data-result=love] h2,#panel[data-result=order] h2{color:#942d21}
-@media(max-width:600px){#rule{font-size:13px}.target span{font-size:11px;bottom:82%}#prompt{margin-bottom:7px}.chip{font-size:13px;padding-inline:6px}}
-#rule{margin:0;padding:7px 5px;text-align:center;background:#e7f4eb;color:#194841;border-top:2px solid #244c49;min-height:66px;font-size:15px}
+@media(max-width:600px){.target span{font-size:11px;bottom:82%}#prompt{margin-bottom:7px}.chip{font-size:13px;padding-inline:6px}}
+
 #tiers div{display:flex;justify-content:center;gap:4px;margin-top:3px}
 #tiers span{background:#fffef9;border-radius:6px;padding:2px 7px;white-space:nowrap}
 #tiers b{color:#007359}
-#quick{min-height:52px;width:min(100%,540px);font-size:17px;padding:3px 5px;line-height:1.35;background:#125a4c;color:white;border-radius:12px}
-#quick small{display:block;color:#fff1bb;font-size:14px}
-#quick:disabled{opacity:1;background:#476662}
-#quick[data-bonus="0"]{background:#435756}
+
+
+
+
 #tip.reward{font-weight:bold;color:#007154}
-@media(max-width:480px){#rule{font-size:14px}#tiers span{padding:2px 4px;font-size:13px}#panel{padding:8px}#choices button{min-height:44px}}
+@media(max-width:480px){#tiers span{padding:2px 4px;font-size:13px}#panel{padding:8px}#choices button{min-height:44px}}
 @media(max-width:355px){#tiers span{font-size:12px;padding-inline:2px}}
 #guide{background:#fffdf6;color:#143d40;border:2px solid #204a44;border-radius:22px;padding:22px;width:min(420px,92vw);text-align:center;box-shadow:0 14px 50px #112e3444}
 #guide::backdrop{background:#142f3cb3}
@@ -111,8 +111,8 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 #tiers span{background:#e8f2e6;font-size:16px;padding:10px 4px}
 #tiers b{display:block;font-size:22px}
 #tiers span:last-child{background:#f1ede2}
-#rule{min-height:0;padding:5px}
-#quick{min-height:44px}
+
+
 #prompt:last-child{margin-bottom:0}
 #panel{min-height:0}
 #tip:empty{display:none}
@@ -121,6 +121,9 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 #tag{font-variant-numeric:tabular-nums}
 @media(max-width:480px){.stat b{font-size:14px}.stat svg{display:none}}
 @media(max-width:355px){h1 small{font-size:12px;padding:4px 6px}.stat{font-size:13px}.stats{gap:6px}}
+.target.fast span{color:#fff;background:#0b6854;border-color:#133932;direction:ltr;animation:none}
+.target.fast span:after{border-color:#133932}
+.target.fast{outline:2px dashed #fef7d7;outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -137,23 +140,19 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 <button id="teach" dir="rtl" title="לימוד +5, אהדה −5">ללמד ✎</button>
 <button id="boardHit" aria-label="ללמד בלחיצה על הלוח"></button>
 </div>
-<aside id="rule">
-<button id="quick" hidden></button>
-</aside>
 <section id="panel" aria-live="polite" aria-atomic="true">
 <div id="roster"></div><div id="tag"></div><h2 id="prompt"></h2><div id="choices"></div><p id="tip"></p>
 </section>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
-<strong>שיעור 1 · טיפ לכיתה</strong>
-<h2 id="guideTitle">הושבה מהירה מזכה בבונוס אהדה!</h2>
-<p>לחצו על ״להושיב״ או על ״להחזיר למקום״ כשהרעש מתחיל. ככל שתגיבו מהר יותר, תקבלו יותר אהדה.</p>
+<h2 id="guideTitle">בונוס הושבה מהירה</h2>
+<p>לחצו על התלמיד המרעיש תוך 3 שניות כדי להושיב אותו ולקבל בונוס אהדה.</p>
 <div id="tiers"><div>
 <span>עד שנייה אחת<b dir="ltr">+8</b></span><span>עד 2 שניות<b dir="ltr">+5</b></span>
 <span>עד 3 שניות<b dir="ltr">+3</b></span><span>אחרי 3 שניות<b>0</b></span>
 </div></div>
-<p>ההושבה עצמה מוסיפה 5 למשמעת ומורידה 5 מהאהדה. בשנייה הראשונה תרוויחו 3 אהדה בסך הכול.</p>
-<button id="go">הבנתי, התחילו לספור!</button>
+<p>הושבה לפני הבונוס: משמעת <b dir="ltr">+5</b> · אהדה <b dir="ltr">−5</b></p>
+<button id="go">הבנתי, מתחילים!</button>
 </dialog>
 </main>
 <script>
@@ -274,29 +273,12 @@ function seatBonus(a){
  const ms=now-a.arrive;
  return ms<=1000?8:ms<=2000?5:ms<=3000?3:0
 }
-function quickPupil(){
- return pupils.find(a=>active(a)&&a.kind==='talk'&&!a.ignored&&now-a.arrive<=3000)
-}
-$('#quick').onclick=()=>{
- const a=pupils[$('#quick').dataset.id];
- if(!a||!ready(a)||a.ignored||mode==='start'||suspended||outcome)return;
+function tapPupil(a){
+ if(suspended||outcome||mode==='start'||!ready(a))return;
+ if(!seatBonus(a))return openPupil(a);
  selected=a;mode='talk';respond(1)
-};
+}
 function speedDisplay(){
- const quick=$('#quick'),a=mode==='start'?null:quickPupil();
- quick.hidden=!a;$('#rule').hidden=!a||!!outcome||!!suspended;
- if(a){
-  const points=seatBonus(a),moving=!ready(a);
-  quick.disabled=moving;
-  const key=a.id+':'+a.arrive+':'+moving+':'+points;
-  if(quick.dataset.key!==key){
-   quick.dataset.key=key;quick.dataset.id=a.id;quick.dataset.bonus=points;
-   quick.textContent='להושיב את '+a.name+(moving?' · מיד מתחילים':' · בונוס +'+points+' אהדה');
-   const sub=document.createElement('small');
-   sub.textContent=moving?'הבונוס מתחיל עם הרעש':'משמעת +5 · אהדה −5 לפני הבונוס';
-   quick.append(sub)
-  }
- }
  if(mode==='talk'&&selected&&!suspended&&!outcome){
   const v=seatBonus(selected)-5;
   const el=$('#choices button:nth-child(2) .effects span:last-child');
@@ -331,7 +313,7 @@ function respond(i){
  }
  if(k==='talk'&&i===1){
   if(earned)bonusCount++;
-  say(earned?'בונוס הושבה +'+earned+' אהדה · אחרי עלות ההושבה: '+({8:'+3',5:'0',3:'−2'})[earned]+' אהדה.':'הושבה ללא בונוס · משמעת +5, אהדה −5.')
+  say(earned?'בונוס הושבה +'+earned+' אהדה':'הושבה ללא בונוס')
  }
  update([delta[0],delta[1]+earned,delta[2]]);
  if(!outcome)renderPanel()
@@ -400,7 +382,7 @@ document.addEventListener('visibilitychange',()=>{prev=performance.now();if(docu
 for(const a of pupils){
  const b=a.btn=document.createElement('button'),chip=a.chip=document.createElement('button');
  b.className='target';b.innerHTML='<span></span>';chip.className='chip';
- b.onclick=chip.onclick=()=>openPupil(a);
+ b.onclick=()=>tapPupil(a);chip.onclick=()=>openPupil(a);
  $('#scene').append(b);$('#roster').append(chip)
 }
 function refreshPupils(){
@@ -413,14 +395,19 @@ function refreshPupils(){
   const title=a.name+' · '+(talk?'רעש':'טלפון');
   const text=title+' · '+Math.min(15,seconds)+'″';
   if(chip.textContent!==text)chip.textContent=text;
-  if(b.title!==title){b.setAttribute('aria-label',title);b.title=title}
+  const points=seatBonus(a);
+  const action=points?'להושיב את '+a.name+' · בונוס +'+points:title;
+  if(b.title!==action){b.setAttribute('aria-label',action);b.title=action}
+  b.classList.toggle('fast',!!points);
   chip.style.setProperty('--shirt',shirts[a.id]);
   chip.classList.toggle('urgent',seconds<=4);
   chip.classList.toggle('picked',a===selected);
   b.classList.toggle('noise',talk);
-  b.disabled=chip.disabled=!ready(a)||intro||mode==='start';
+  chip.disabled=!ready(a)||intro||mode==='start';
+  b.disabled=chip.disabled&&!points;
   const bubble=talk&&now<a.arrive?'…':talk?['!!@!','?!#','!@#','*&!!'][Math.floor(now/350)%4]:'טלפון?';
-  if(b.firstChild.textContent!==bubble)b.firstChild.textContent=bubble
+  const label=points?bubble+' +'+points:bubble;
+  if(b.firstChild.textContent!==label)b.firstChild.textContent=label
  }
 }
 // Pixel classroom. All scene positions are in logical pixels.
@@ -592,6 +579,7 @@ function loop(t){
 layout();resetGame();window.addEventListener('resize',()=>{layout();draw()});requestAnimationFrame(loop);
 </script>
 </body></html>
+
 
 
 

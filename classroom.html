@@ -115,6 +115,13 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 
 #prompt:last-child{margin-bottom:0}
 #panel{min-height:0}
+#roster:has(.chip:not([hidden])){margin-top:10px}
+@media(max-width:600px){
+ #panel[data-action=phone] #tag,#panel[data-action=talk] #tag{display:none}
+ #panel[data-result]:not([data-result=""]) #tag{display:block}
+ #choices button{flex-direction:row;gap:3px}
+ #choices .effects{font-size:12px;gap:4px}
+}
 #tip:empty{display:none}
 #tip{margin-top:8px}
 #panel[data-result=win] #choices button{justify-content:center}
@@ -141,7 +148,7 @@ button.target{width:10%;height:16%;min-height:32px;min-width:32px}
 <button id="boardHit" aria-label="ללמד בלחיצה על הלוח"></button>
 </div>
 <section id="panel" aria-live="polite" aria-atomic="true">
-<div id="roster"></div><div id="tag"></div><h2 id="prompt"></h2><div id="choices"></div><p id="tip"></p>
+<div id="tag"></div><h2 id="prompt"></h2><div id="choices"></div><p id="tip"></p><div id="roster"></div>
 </section>
 </section>
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -201,7 +208,8 @@ const changes={
 };
 const prompts={start:'להתחיל את השיעור?',phone:'אפשר להוציא פלאפונים?',talk:'יש רעש בכיתה. מה עושים?',pause:'השיעור בהשהיה',reset:'להתחיל משחק חדש?',
  love:'יופי התלמידים שונאים אותך ולא מקשיבים',order:'איבדת שליטה על הכיתה, אף אחד לא לומד',win:'מזל טוב! שרדת שיעור 1'};
-const active=a=>a.kind&&!a.end;
+const photoInterval=5000;
+const active=a=>(a.kind==='phone'||a.kind==='talk')&&!a.end;
 const ready=a=>active(a)&&now>=a.arrive;
 function say(text){notice=text;noticeUntil=now+2700}
 function update(delta=[0,0,0]){
@@ -219,10 +227,11 @@ function update(delta=[0,0,0]){
 function renderPanel(){
  const page=outcome||suspended||mode, count=pupils.filter(active).length;
  $('#panel').dataset.result=outcome;
+ $('#panel').dataset.action=page;
  const label='שיעור '+level;
- $('#tag').textContent=outcome?label+' · '+scores[2]+' נקודות לימוד · '+bonusCount+' בונוסים':suspended?'הכיתה שלי':mode==='start'?(delayed?'הכיתה מחכה':label+' · מטרה: 100 לימוד'):(selected?selected.name+' · ':'')+(intro?'סבב היכרות':label+' · לימוד בכל לחיצה: '+lesson.gain);
- $('#prompt').textContent=page==='win'?'מזל טוב! שרדת שיעור '+level+(level===3?' וסיימת את כל השיעורים!':''):prompts[page]||(count?'לחצו על תלמידים שקמו':started?'אפשר ללמד על הלוח':'ממתינים לתחילת השיעור');
- $('#tip').textContent=outcome||suspended?'':mode==='start'?'לימוד בלחיצה: '+lesson.gain+' · טלפון כל '+lesson.phone/1000+' שנ׳ · רעש כל '+lesson.talk/1000+' שנ׳':!mode&&now<noticeUntil?notice:'';
+ $('#tag').textContent=outcome?label+' · '+scores[2]+' נקודות לימוד · '+bonusCount+' בונוסים':suspended?'הכיתה שלי':mode==='start'?(delayed?'הכיתה מחכה':label+' · מטרה: 100 לימוד'):(intro?'סבב היכרות':label+' · לימוד בכל לחיצה: '+lesson.gain);
+ $('#prompt').textContent=(selected&&!suspended?selected.name+' · ':'')+(page==='win'?'מזל טוב! שרדת שיעור '+level+(level===3?' וסיימת את כל השיעורים!':''):prompts[page]||(count?'לחצו על תלמידים שקמו':started?'אפשר ללמד על הלוח':'ממתינים לתחילת השיעור'));
+ $('#tip').textContent=outcome||suspended?'':mode==='start'?'לימוד בלחיצה: '+lesson.gain+' · טלפון כל '+lesson.phone/1000+' שנ׳ · רעש כל '+lesson.talk/1000+' שנ׳':mode==='phone'?'כל מי שמצלם מוריד נקודת משמעת כל 5 שניות':!mode&&now<noticeUntil?notice:'';
  const choices=$('#choices');choices.replaceChildren();
  let list=outcome?(outcome==='win'?[[level<3?'לשיעור '+(level+1)+' ←':'להתחיל מהשיעור הראשון'],['לשחק שוב בשיעור '+level]]:[['לנסות שוב']]):changes[page]||(page==='pause'?[['להמשיך']]:page==='reset'?[['להתחיל מחדש'],['לבטל']]:[]);
  if(page==='start'&&delayed)list=[list[0],['עוד לא',[0,0,0]]];
@@ -256,7 +265,7 @@ function resetGame(){
  $('#teach').setAttribute('aria-label','ללמד · '+$('#teach').title);
  scores=[50,50,0];started=false;mode='start';suspended=outcome=notice='';now=0;prev=performance.now();
  duePhone=dueTalk=dueStart=Infinity;intro=level===1;round=0;turn=marks=shoutUntil=writeUntil=bonusCount=noticeUntil=0;delayed=false;selected=null;
- for(const a of pupils)Object.assign(a,{kind:'',end:0,turns:0,ignored:false,deadline:Infinity});
+ for(const a of pupils)Object.assign(a,{kind:'',fromPhoto:null,end:0,turns:0,ignored:false,deadline:Infinity});
  update();renderPanel();draw()
 }
 function closeChoice(){mode='';selected=null}
@@ -306,10 +315,11 @@ function respond(i){
   if(k==='phone')nextAfterPhone();
   if(k==='talk'){endIntro();if(i===0)shoutUntil=now+1150}
   if(k==='talk'&&i===2){a.ignored=true;a.deadline=now+penaltyInterval}
-  else{
-   a.end=now+walkTime;
-
-  }
+  else if(k==='phone'&&i===0){
+   const occupied=new Set(pupils.filter(p=>p.kind==='camera').map(p=>p.lane));
+   const lane=order.findIndex((_,j)=>!occupied.has(j));
+   Object.assign(a,{kind:'camera',lane,since:now,deadline:now+photoInterval})
+  }else a.end=now+walkTime;
  }
  if(k==='talk'&&i===1){
   if(earned)bonusCount++;
@@ -321,11 +331,14 @@ function respond(i){
 function spawn(kind,arrival){
  if(kind==='phone')round++;
  const seated=pupils.filter(a=>!a.kind);
- if(!seated.length)return;
+ // Rotate the longest-running photographer into the next disruption after a full interval.
+ const camera=kind==='talk'&&pupils.filter(p=>p.kind==='camera'&&
+   (!seated.length||now-p.since>=photoInterval)).sort((a,b)=>a.since-b.since)[0];
+ if(!seated.length&&!camera)return;
  if(kind==='talk'&&pupils.filter(p=>active(p)&&p.kind==='talk').length>=8)return;
  // Each child keeps a seat, appearance and individual incident clock.
- let a;
- for(let i=0;i<order.length;i++){
+ let a=camera;
+ for(let i=0;!a&&i<order.length;i++){
   const next=pupils[order[turn++%order.length]];
   if(!next.kind){a=next;break}
  }
@@ -334,13 +347,23 @@ function spawn(kind,arrival){
  const friend=friends.find(p=>Math.floor(p.seat/3)===Math.floor(a.seat/3))||friends[0];
  const queue=new Set(pupils.filter(p=>active(p)&&p.kind==='phone').map(p=>p.slot));
  const slot=kind==='phone'?[0,1,2,3,4,5].find(i=>!queue.has(i))??0:friend?.seat??order.find(id=>!used.has(id));
+ a.fromPhoto=camera?photoPosition(a):null;
  Object.assign(a,{kind,slot,arrive:arrival,deadline:arrival+penaltyInterval,end:0,ignored:false,misses:0,turns:a.turns+1});
  if(kind==='talk'&&intro&&!started)dueStart=arrival+10000;
  renderPanel()
 }
 function tick(){
  if(outcome||suspended)return;
- let dirty=false;
+ let dirty=false,photoLoss=0;
+ for(const a of pupils){
+  if(a.kind!=='camera'||now<a.deadline)continue;
+  const ticks=1+Math.floor((now-a.deadline)/photoInterval);
+  photoLoss+=ticks;a.deadline+=ticks*photoInterval
+ }
+ if(photoLoss){
+  update([-photoLoss,0,0]);
+  if(outcome)return
+ }
  for(const a of pupils){
   if(a.end&&now>=a.end){a.kind='';a.end=0;dirty=true}
   if(!active(a))continue;
@@ -543,6 +566,32 @@ function layout(){
  room();backdrop=document.createElement('canvas');backdrop.width=W;backdrop.height=H;backdrop.getContext('2d').drawImage(canvas,0,0)
 }
 function pos(el,x,y){el.style.left=x/W*100+'%';el.style.top=y/H*100+'%'}
+function phonePosition(slot){
+ return (mobile?[[209,134],[209,189],[209,244],[298,134],[255,244],[300,244]]:
+  [[295,125],[344,125],[291,186],[342,186],[393,186],[444,186]])[slot]
+}
+function photoPosition(a){
+ const t=now-a.since,phase=t/690+a.id*1.7;
+ const [x,y]=phonePosition(a.slot),f=Math.min(1,t/walkTime);
+ const column=a.lane%3;
+ const tx=(mobile?241:357)+column*(mobile?30:44)+Math.sin(t/670)* (mobile?6:10)+Math.sin(phase)*2;
+ const ty=(mobile?231:181)+Math.sin(phase*.73)*10+(column===1?5:0)-Math.floor(a.lane/3)*22;
+ return [x+(tx-x)*f,y+(ty-y)*f]
+}
+function drawCamera(a){
+ const [x,y]=photoPosition(a),t=now-a.since;
+ person(a.id,x,y,true,t<walkTime||Math.abs(Math.cos(t/690+a.id*1.7))>.35);
+ const px=x+8,py=y-25;
+ frame(px,py,9,14,'#73def6',ink,2);
+ rect(px+2,py+2,3,3,ink);rect(px+3,py+2,1,1,paper);
+ rect(px+1,py+10,4,3,skin[a.id]);
+ // Small, staggered pixel sparkles at the lens.
+ if(t%2250<180){
+  const sx=px+6,sy=py+2;
+  rect(sx-6,sy-1,13,3,'#ffd557');rect(sx-1,sy-6,3,13,'#ffd557');
+  rect(sx-2,sy-2,5,5,'white');rect(sx+4,sy-5,2,2,'white')
+ }
+}
 function draw(){
  c.drawImage(backdrop,0,0);board();
  refreshPupils();const standing=pupils.filter(a=>a.kind).map(a=>a.id);
@@ -556,11 +605,11 @@ function draw(){
   frame(teacherX-22,teacherY-88,44,16,paper,ink,1);
   c.font='bold 12px Arial';c.textAlign='center';c.direction='rtl';c.fillStyle=ink;c.fillText('שקט!',teacherX,teacherY-76);c.direction='ltr'
  }
+ for(const a of pupils)if(a.kind==='camera')drawCamera(a);
  for(const a of pupils){
-  if(!a.kind)continue;
-  const [x,y]=desks[a.seat],phone=a.kind==='phone';
-  const phoneQueue=mobile?[[209,134],[209,189],[209,244],[298,134],[255,244],[300,244]]:[[295,125],[344,125],[291,186],[342,186],[393,186],[444,186]];
-  const dest=phone?phoneQueue[a.slot]:[desks[a.slot][0]+(mobile?28:39),desks[a.slot][1]+5];
+  if(!a.kind||a.kind==='camera')continue;
+  const [x,y]=(!a.end&&a.fromPhoto)||desks[a.seat],phone=a.kind==='phone';
+  const dest=phone?phonePosition(a.slot):[desks[a.slot][0]+(mobile?28:39),desks[a.slot][1]+5];
   const f=Math.min(1,Math.max(0,a.end?(a.end-now)/walkTime:1-(a.arrive-now)/walkTime));
   const walking=f>0&&f<1;
   const xx=x+(dest[0]-x)*f,yy=y+(dest[1]-y)*f-(walking?Math.abs(Math.sin(f*4*Math.PI))*3:0);
@@ -579,8 +628,3 @@ function loop(t){
 layout();resetGame();window.addEventListener('resize',()=>{layout();draw()});requestAnimationFrame(loop);
 </script>
 </body></html>
-
-
-
-
-

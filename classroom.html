@@ -331,23 +331,25 @@ function respond(i){
 function spawn(kind,arrival){
  if(kind==='phone')round++;
  const seated=pupils.filter(a=>!a.kind);
- // Rotate the longest-running photographer into the next disruption after a full interval.
- const camera=kind==='talk'&&pupils.filter(p=>p.kind==='camera'&&
-   (!seated.length||now-p.since>=photoInterval)).sort((a,b)=>a.since-b.since)[0];
- if(!seated.length&&!camera)return;
- if(kind==='talk'&&pupils.filter(p=>active(p)&&p.kind==='talk').length>=8)return;
- // Each child keeps a seat, appearance and individual incident clock.
- let a=camera;
- for(let i=0;!a&&i<order.length;i++){
-  const next=pupils[order[turn++%order.length]];
-  if(!next.kind){a=next;break}
+ let a;
+ if(kind==='talk'){
+  if(pupils.filter(p=>active(p)&&p.kind==='talk').length>=8)return;
+  const pool=pupils.filter(p=>!p.kind||p.kind==='camera');
+  if(!pool.length)return;
+  a=pool[Math.floor(Math.random()*pool.length)]
+ }else{
+  if(!seated.length)return;
+  for(let i=0;i<order.length;i++){
+   const next=pupils[order[turn++%order.length]];
+   if(!next.kind){a=next;break}
+  }
  }
  const used=new Set(pupils.filter(p=>p.kind==='talk').map(p=>p.slot));
  const friends=seated.filter(p=>p!==a&&!used.has(p.seat));
  const friend=friends.find(p=>Math.floor(p.seat/3)===Math.floor(a.seat/3))||friends[0];
  const queue=new Set(pupils.filter(p=>active(p)&&p.kind==='phone').map(p=>p.slot));
  const slot=kind==='phone'?[0,1,2,3,4,5].find(i=>!queue.has(i))??0:friend?.seat??order.find(id=>!used.has(id));
- a.fromPhoto=camera?photoPosition(a):null;
+ a.fromPhoto=a.kind==='camera'?photoPosition(a):null;
  Object.assign(a,{kind,slot,arrive:arrival,deadline:arrival+penaltyInterval,end:0,ignored:false,misses:0,turns:a.turns+1});
  if(kind==='talk'&&intro&&!started)dueStart=arrival+10000;
  renderPanel()
@@ -382,13 +384,14 @@ function tick(){
   }
  }
  // Independent arrival times keep their phase even when an earlier request is open.
- if(now>=duePhone-walkTime){
-  const arrival=duePhone;duePhone=intro?Infinity:arrival+lesson.phone;
-  spawn('phone',arrival)
- }
+ // Draw before reserving a seated pupil for a simultaneous phone request.
  if(now>=dueTalk-walkTime){
   const arrival=dueTalk;dueTalk=intro?Infinity:arrival+lesson.talk;
   spawn('talk',arrival)
+ }
+ if(now>=duePhone-walkTime){
+  const arrival=duePhone;duePhone=intro?Infinity:arrival+lesson.phone;
+  spawn('phone',arrival)
  }
  if(!mode&&now>=dueStart){mode='start';dueStart=Infinity;dirty=true}
  if(noticeUntil&&now>=noticeUntil){noticeUntil=0;dirty=true}

@@ -1,0 +1,253 @@
+<!doctype html><html lang=he dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ZUGA • המדינה האחודה</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#030615;color:white;font:15px Arial;overflow:hidden;user-select:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}header,footer,nav,#move{position:fixed;display:flex;align-items:center;gap:7px}header{top:0;left:0;right:0;padding:20px 4%;justify-content:space-between;background:linear-gradient(#030615,transparent);pointer-events:none}h1{font-size:23px;margin:3px 0}small{font-size:13px;color:#b2c5de}strong{font-size:21px;letter-spacing:5px;color:#a1f3ff}button,select,nav,aside,#scale{background:#091126ed;border:1px solid #304160;color:white;border-radius:14px;font:inherit;padding:10px;cursor:pointer}button:hover,button.on{background:#163952;color:#8bf3ff;border-color:#55cada}footer{bottom:20px;left:4%;right:4%;justify-content:space-between}#move{left:4%;bottom:88px;flex-direction:column}#move button{width:44px;height:44px;font-size:20px;touch-action:none}#scale{width:175px;padding:10px 14px;font-size:13px;cursor:default}#scale div{height:5px;border-radius:10px;margin:6px 0}#hint{position:fixed;bottom:22px;left:64%;transform:translateX(-50%);color:#cae1f7;text-align:center;pointer-events:none;text-shadow:0 1px 5px black}aside{position:fixed;top:12px;right:12px;width:min(350px,94vw);max-height:calc(100dvh - 24px);overflow:auto;cursor:default;padding:18px;box-shadow:0 10px 60px #0009}h2{font-size:19px;margin:12px 0}#close{float:left}select{max-width:100%;width:100%;margin:8px 0}label{display:flex;justify-content:space-between;margin-top:8px}input{width:100%;accent-color:#7de8ff;direction:ltr}output,bdi{font:14px monospace;color:#99eaff}p{line-height:1.5;margin:9px 0}#result{background:#142039;border-radius:12px;text-align:center;padding:12px;line-height:1.7}#result b{font-size:24px}#tabs{display:flex;gap:5px}#tabs button{flex:1;font-size:13px}#jump,#restore{flex:1}#mark{font-size:32px;vertical-align:middle} @media(max-width:1000px){#hint{bottom:76px;left:50%;width:68%;font-size:12px}header{padding-top:12px}h1{font-size:19px}strong{font-size:16px}#scale{width:145px}footer{bottom:12px}#move{bottom:120px}footer button{font-size:13px;padding:10px 8px}}@media(max-height:500px){nav{top:60px}#hint{display:none}}
+#home{position:fixed;top:78px;left:4%;width:40px;font-size:20px;padding:6px}
+#hint{left:50%;bottom:15px;width:94%;font-size:13px}
+#explore{position:fixed;transform:translateX(-50%);background:#a3f5ff;border:1px solid white;box-shadow:0 0 24px #46cbfe70;color:#071831;font-weight:bold;border-radius:30px;padding:9px 18px}
+dialog{--tone:#bb83ff;background:linear-gradient(145deg,#101d35,#070d20 58%);color:white;border:1px solid #375575;border-radius:24px;max-width:96vw;width:800px;padding:0;max-height:95dvh;scrollbar-width:thin;scrollbar-color:#35516c transparent;overscroll-behavior:contain}
+dialog::backdrop{background:#0104119c;backdrop-filter:blur(6px)}
+section{padding:20px}h2{font-size:24px;margin:4px 0 10px}h3{margin:15px 0 8px;font-size:16px}button{transition:background .2s}
+.row,.meters,.grid{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage{background:radial-gradient(ellipse at center,#1d2445,#070e20 80%);border:1px solid #293954;border-radius:18px;padding:12px 16px}
+.stage button,#restore,#jump{font-size:13px;padding:7px 11px;border-radius:10px}
+.meters{text-align:center;justify-content:space-evenly;margin:4px 0 10px}
+.meter{font-size:15px}.meter small{font-size:12px}
+.dial{width:94px;aspect-ratio:1;margin:10px auto;display:grid;place-items:center;border-radius:50%;background:conic-gradient(from 210deg,var(--ink) var(--end),#29364e var(--end) 300deg,transparent 300deg)}
+.dial b{display:grid;place-items:center;width:87%;height:87%;border-radius:50%;background:#0b1327;font:600 21px monospace;color:#f6fbff}
+.swing{width:42%;max-width:275px}.swing svg{display:block;width:100%}.swing .row{gap:2px}.swing small{font:12px monospace}#instant{font-weight:bold}
+#speed{display:flex;align-items:center;gap:5px;margin:0;font-size:12px}#rate{width:78px}#mult{min-width:40px;font-size:12px}
+.grid{align-items:flex-start;gap:24px}.grid>div{width:45%;min-width:0}.grid>div:first-child{width:55%}
+.scroll{max-height:275px;overflow:auto;margin-top:8px;scrollbar-width:thin;scrollbar-color:#344965 transparent}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+th{background:#111e35;position:sticky;top:0;color:#abbed6;font-weight:normal}
+th,td{padding:9px 4px;border-bottom:1px solid #21324d}
+td:first-child,th:first-child{text-align:right;padding-right:7px}td button{background:transparent;border:none;padding:0;text-align:right;color:inherit}tbody tr{cursor:pointer}tbody tr:hover,tr.chosen{background:#19354d;color:#adf6ff}tr.chosen{box-shadow:inset -3px 0 #69e4ff}
+#inputs label{font-size:13px;margin:6px 0 1px}#inputs input{height:11px;margin:4px 0}
+#calc{color:#9febff;font:12px/1.6 monospace;margin:8px 0}#tabs button{padding:7px}details{font-size:13px;color:#acbed7;border-top:1px solid #25334b;padding-top:12px;margin-top:12px}summary{cursor:pointer}
+@media(max-width:660px){section{padding:12px}.grid{display:block}.grid>div,.grid>div:first-child{width:100%}.stage{padding:9px 7px}.meter{font-size:12px}.meter small,#source{font-size:10px}.dial{width:62px}.dial b{font-size:14px}.meters{gap:3px}.swing{width:48%}.swing small{font-size:10px}#instant{font-size:11px}#pair{font-size:13px}#freeze{flex:none}.scroll{max-height:180px}#home{top:64px}#hint{font-size:11px}#close{position:sticky;top:4px}#rate{width:55px}#tabs button{min-height:38px}}
+@media(max-width:660px){dialog{max-height:96dvh}.stage{position:sticky;top:0;z-index:3}#close{z-index:4}#inputs input{height:18px}#inputs label{margin-top:9px}#tabs{flex-wrap:wrap}.meter{min-width:60px}.swing{min-width:0}.swing .row{flex-wrap:wrap}#instant{font-size:10px}.scroll table{font-size:12px}th,td{padding:10px 3px}dialog{scroll-padding-top:215px}}@media(max-height:520px){.stage{position:static}}</style>
+<canvas></canvas><header><div><h1>המדינה האחודה</h1><small>מפת מתח תלת־ממדית · נתוני הדגמה</small></div><a href="research.html" style="pointer-events:auto;color:#a1f3ff;text-decoration:none;font-weight:bold;font-size:14px">מעבדת המחקר ←</a></header>
+<button id=home title="חזרה לנקודת המוצא" aria-label="חזרה למבט כללי">⌂</button>
+<div id=hint>לחיצה על כוכב לחקירת זוגא · גרירה למבט סביב · צביטה להתקרבות</div>
+<button hidden id=explore>חקור זוגא</button>
+<dialog id=panel aria-labelledby=title>
+<section>
+<div class=row><div><small id=meta></small><h2 id=title></h2></div><button id=close aria-label="סגירה">✕</button></div>
+<div class=stage>
+<div class=row><b id=pair></b><button id=freeze>Ⅱ השהיה</button></div>
+<div class=meters>
+<div class=meter><div>מתח הזוגא</div><div class=dial id=total><b></b></div><small>ממוצע החוטים</small></div>
+<div class=swing><svg viewBox="0 0 300 160" aria-label="מטוטלת המתח">
+<defs><radialGradient id=orb cx=".35" cy=".28"><stop stop-color="white"/><stop offset=".55" stop-color="var(--tone)"/><stop offset="1" stop-color="#3c155b"/></radialGradient></defs>
+<path d="M34 77 Q150 205 266 77" stroke="none" fill="none"/>
+<path id=ticks stroke="#6c86a6" fill="none"/><path d="M150 13V148" stroke="#66829d" stroke-dasharray="2 5"/>
+<path id=span fill="none" stroke="var(--tone)" stroke-width="3" stroke-linecap="round"/>
+<g id=arm><path d="M150 13V139" stroke="#daf4ff" stroke-width="1.8"/><circle cx="150" cy="139" r="11" fill="url(#orb)" style="filter:drop-shadow(0 0 7px var(--tone))"/></g>
+<circle cx="150" cy="13" r="5" fill="white"/>
+</svg><div class=row dir=ltr><small id=lo></small><bdi id=instant></bdi><small id=hi></small></div></div>
+<div class=meter><div>משרעת</div><div class=dial id=amp><b></b></div><small>החוט הנבחר</small></div>
+</div>
+<div class=row><small id=source></small><label id=speed>קצב <input id=rate aria-label="קצב התנודה" type=range min=".25" max="2" step=".25" value="1"><bdi id=mult>1×</bdi></label></div>
+</div>
+<div class=grid>
+<div><h3>מטריצת יחסים</h3><small id=orientation></small>
+<div class=scroll><table><thead><tr><th>זוגא קשורה</th><th>DR</th><th>IQ</th><th>τ</th><th>τ זוגי</th></tr></thead><tbody id=matrix></tbody></table></div>
+<p><small>לחצו על שורה לבחירת חוט. המתח הזוגי הוא ממוצע המתח בשני הכיוונים.</small></p>
+</div>
+<div><h3>כיוון המידע והמתח</h3><div id=tabs></div><div id=inputs></div>
+<div id=calc dir=ltr></div>
+<div class=row><button id=restore>איפוס החוט</button><button id=jump>מעבר לחוט</button></div></div>
+</div>
+<details><summary>איך מחושבת התנודה?</summary><p>המשרעת שווה למתח הזוגי, והערך הנע הוא הביטוי הרגעי שלו. קצב ההדמיה משפיע רק על מהירות התנודה. ממוצע הזוגא כולל את החוטים המוצגים המחוברים אליה ישירות. נתוני ההדגמה חוזרים לערכי הפתיחה ברענון.</p><bdi dir=ltr>xτ(t) = τ · cos(ωt + φ)</bdi></details>
+</section></dialog>
+<script>
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),pi=Math.PI,T=2*pi,cos=Math.cos,sin=Math.sin,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,fmt=x=>x.toFixed(3)
+let seed=240,rnd=()=>((seed=seed*16807%2147483647)/2147483647),nodes=[],edges=[],sel=null,dir=0,w,h,F,unit,time=0,paused=false,keys={},hits=[],balls=[]
+function node(name,k,x,y,z){nodes.push({name,k,x,y,z})}
+node('המדינה האחודה',2,0,0,33)
+let groups=['ממשל|ממשלה|בית העם|בית המחוזות|נשיא המדינה|מערכת המשפט','כלכלה|שכירים|עצמאים|קונצרן לאומי|בנקים|תאגידים','חברה|מרכז|פריפריה|מעמד ביניים|בעלי הון|משקי בית מעוטי הכנסה','חינוך ובריאות|מורים|תלמידים|הורים|אקדמיה|מערכת הבריאות','פוליטיקה|ימין|שמאל|מרכז פוליטי|חרדים|ערבים|דתיים לאומיים'].map(s=>s.split('|'))
+let loc=[[0,-9,30],[15,-3,35],[10,9,31],[-11,9,36],[-15,-3,31]]
+groups.forEach(([n],i)=>node(n,1,...loc[i]))
+function add(a,b,v=rnd()){let make=()=>[v,.15+.7*v,.12+.8*v,1-.8*v,1-.86*v].map(x=>+clamp(x+.32*(rnd()-.5),0,1).toFixed(2)),d=[make(),make()];edges.push({a,b,d,orig:JSON.stringify(d),k:Math.min(nodes[a].k,nodes[b]?.k??0)})}
+groups.forEach(([n,...list],i)=>{let [x,y,z]=loc[i],base=nodes.length;add(0,i+1,[.35,.77,.52,.17,.94][i]);add(i+1,1+(i+1)%5);list.forEach((name,j)=>{let a=T*j/list.length+i*.55;node(name,0,x+6*cos(a),y+4.6*sin(a),z+9*sin(2*a+.6));add(i+1,base+j);add(base+j,base+(j+1)%list.length)})})
+for(let [a,b] of [[6,13],[8,17],[7,26],[16,21],[18,11],[25,6],[29,22],[27,10],[13,15],[7,10],[26,29],[23,6]])add(a,b)
+let political=edges.find(e=>e.a==26&&e.b==27);political.d[0]=[.9,.3,.4,.9,.8];political.orig=JSON.stringify(political.d)
+const additions=[
+['סודיות ביטחונית','פיקוח אזרחי',7,'Zh78.2',-10,-16],
+['כפייה','חירות',10,'חברה',0,-16],
+['ניהול מים מרכזי','עצמאות אזורית',8,'Zh5.3',11,-16],
+['שוק חופשי','חברתנות',2,'כלכלה',22,-10],
+['ייצור אנרגיה ריכוזי','ייצור מבוזר',13,'Zh1.3',24,0],
+['שימור משרות','אוטומציה',11,'Zh10.2',21,10],
+['לכידות חברתית','תחרות',3,'חברה',11,16],
+['צורכי הדור הנוכחי','צורכי הדור הבא',3,'חברה',0,16],
+['מניעה רפואית','חופש בחירה',25,'Zh4.1',-11,16],
+['איסוף מידע רפואי','פרטיות המטופל',25,'Zh3.3',-21,10],
+['יכולות בינה מלאכותית','פיקוח אנושי',21,'Zh9 / Zh10',-24,0],
+['שיתוף מידע','מהימנות המידע',5,'Zh11 / Zh12',-22,-10]]
+additions.forEach(([a,b,root,ref,x,y],i)=>{
+ let j=nodes.length
+ node(a,0,0,0,0);node(b,0,0,0,0)
+ add(j,j+1);edges.at(-1).ref=ref
+ add(root,j);edges.at(-1).bridge=true
+})
+add(15,0);edges.at(-1).ref='תאגידים ומדינות'
+function layout(){
+ let tall=w<h,wide=Math.min(w*.94,h*1.6),high=Math.min(h*(tall?.70:.77),w*1.32)
+ F=Math.min(w,h)*.76
+ function place(i,x,y,z){
+ let a=tall?y/38:x/56,b=tall?x/56:y/38
+ Object.assign(nodes[i],{x:a*wide*z/F,y:b*high*z/F,z})
+ }
+ place(0,0,0,29)
+ let start=6
+ ;[[0,-8.7,32],[13,-3.6,30],[8.2,7,36],[-8.2,7.1,28],[-13,-3.6,34]].forEach(([x,y,z],i)=>{
+ place(i+1,x,y,z)
+ let m=groups[i].length-1
+ for(let j=0;j<m;j++){
+ let a=T*j/m+[.3,.75,.1,1.35,0][i]
+ place(start++,x+cos(a)*4.7,y+sin(a)*4.05,z+6*sin(2*a+.4))
+ }})
+ additions.forEach(([a,b,r,ref,x,y],i)=>{
+ let vertical=Math.abs(x)>=20,dx=vertical?1.55*sin(i*5):3.15,dy=vertical?2.85:1.12*cos(i*4),z=32+8*cos(i*2.7)
+ place(32+i*2,x-dx,y-dy,z);place(33+i*2,x+dx,y+dy,z+3)
+ })
+}
+
+function measure([r,x,y,p,q]){let dr=(r+(x+y)/2)/2,iq=p*q;return {dr,iq,t:dr*(1-iq)}}
+function tension(e){return (measure(e.d[0]).t+measure(e.d[1]).t)/2}
+function color(t){return 'hsl('+(266+94*t)+' 100% '+(70-12*t)+'%)'}
+let cam={x:0,y:0,z:0},target={...cam},yaw=0,pitch=0,zoom=1
+function resize(){w=innerWidth;h=innerHeight;let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(d,0,0,d,0,0);unit=Math.min(w/55,h/46);layout()}
+onresize=resize;resize()
+function reset(){target={x:0,y:0,z:0};yaw=pitch=0;zoom=1;focusNode=null;sel=null;$('explore').hidden=true}
+$('home').onclick=reset
+function fly(n,dist){target={x:n.x,y:n.y,z:n.z-dist};yaw=pitch=0;zoom=1}
+function move(d){let step=d*cos(pitch);target.x+=step*sin(yaw);target.y+=d*sin(pitch);target.z+=step*cos(yaw)}
+let hold=0,focusNode=null
+onkeydown=e=>{if(!$('panel').open){keys[e.code]=1;if(e.key=='Escape')reset()}};onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};hold=0}
+c.onwheel=e=>{e.preventDefault();focusNode=null;move(-clamp(e.deltaY*.025,-4,4))}
+let pointers=new Map(),drag=0,lastGap
+const gap=()=>{let [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);drag=0;if(pointers.size==2){lastGap=gap();drag=99}}
+c.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;pointers.set(e.pointerId,e);let dx=e.x-p.x,dy=e.y-p.y;drag+=Math.hypot(dx,dy);if(pointers.size==2){move((gap()-lastGap)*.065);lastGap=gap()}else{yaw-=dx/F;pitch=clamp(pitch-dy/F,-1.56,1.56)}}
+c.onpointercancel=()=>pointers.clear()
+c.onpointerup=e=>{pointers.delete(e.pointerId);if(drag>6){focusNode=null;sel=null;return};let x=e.x,y=e.y;for(let b of balls.slice().reverse())if(Math.hypot(x-b.x,y-b.y)<b.r+6||Math.abs(y-b.y-b.r-16)<10&&Math.abs(x-b.x)<b.n.name.length*3.6){fly(b.n,b.n.k==2?20:b.n.k?13:8);sel=null;focusNode=b.n;return}
+let best=15,found;for(let [a,b,l] of hits){let u=b.x-a.x,v=b.y-a.y,t=clamp(((x-a.x)*u+(y-a.y)*v)/(u*u+v*v),0,1),d=Math.hypot(x-a.x-u*t,y-a.y-v*t);if(d<best){found=l;best=d}}if(found)openEdge(found);else{focusNode=null;sel=null}}
+let root=0,local=[],phase=0,still=false,amplitude=0
+const other=e=>e.a===root?e.b:e.a
+const orient=e=>e.a===root?0:1
+const nameOf=i=>nodes[i].name
+$('explore').onclick=()=>openLab(nodes.indexOf(focusNode))
+function openEdge(e){openLab(e.a,e)}
+function openLab(i,e){
+ root=i;local=edges.filter(l=>l.a===i||l.b===i).sort((a,b)=>tension(b)-tension(a))
+ $('title').textContent=nameOf(root)
+ $('meta').textContent='מעבדת זוגא · '+local.length+' חוטים · נתוני הדגמה'
+ focusNode=null;$('explore').hidden=true;keys={};pointers.clear()
+ $('matrix').replaceChildren()
+ for(let edge of local){
+ let tr=$('matrix').insertRow()
+ tr.innerHTML='<td><button>'+nameOf(other(edge))+'</button></td><td></td><td></td><td></td><td></td>'
+ tr.onclick=()=>choose(edge)
+ }
+ choose(e||local[0]);$('panel').showModal();$('panel').scrollTop=0
+ $('matrix').querySelector('.chosen').scrollIntoView({block:'nearest'})
+}
+function choose(e){sel=e;dir=orient(e);phase=0
+ $('pair').textContent=nameOf(root)+' ↔ '+nameOf(other(e))
+ $('source').textContent=e.ref?'האנושות כולה · '+e.ref:e.bridge?'קשר מוצע':'המדינה האחודה'
+ refresh()
+}
+$('panel').onclick=e=>{if(e.target===$('panel'))$('panel').close()}
+$('close').onclick=()=>$('panel').close()
+let keepSelection=false; $('panel').onclose=()=>{if(!keepSelection)sel=null;keepSelection=false;keys={}}
+$('restore').onclick=()=>{sel.d=JSON.parse(sel.orig);refresh()}
+$('jump').onclick=()=>{let a=nodes[sel.a],b=nodes[sel.b];fly({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2},Math.max(8,Math.abs(a.z-b.z)*.5+Math.hypot(a.x-b.x,a.y-b.y)*1.25));keepSelection=true;$('panel').close()}
+$('freeze').onclick=()=>{$('freeze').textContent=(still=!still)?'▷ המשך':'Ⅱ השהיה'}
+$('rate').oninput=()=>$('mult').textContent=$('rate').value+'×'
+function refresh(){
+ $('tabs').replaceChildren()
+ for(let i of [orient(sel),1-orient(sel)]){
+ let b=document.createElement('button');b.textContent='מכיוון '+nameOf(i?sel.b:sel.a);b.classList.toggle('on',dir==i);b.onclick=()=>{dir=i;refresh()};$('tabs').append(b)
+ }
+ $('inputs').innerHTML=['אי־הזדהות · DR₁','תלות · X','התנגדות · Y','פוטנציאל מידע · IQ₁','תפיסת מידע · IQ₂'].map((s,i)=>'<label for=r'+i+'>'+s+'<output></output></label><input type=range id=r'+i+' min=0 max=1 step=.01 value='+sel.d[dir][i]+'>').join('')
+ document.querySelectorAll('#inputs input').forEach((b,i)=>b.oninput=()=>{sel.d[dir][i]=+b.value;report()});report()
+}
+function meter(id,v){let d=$(id);d.style.setProperty('--end',v*300+'deg');d.style.setProperty('--ink',color(v));d.firstElementChild.textContent=fmt(v)}
+function coord(a,r=126){return (150+r*sin(a))+' '+(13+r*cos(a))}
+$('ticks').setAttribute('d',Array.from({length:41},(_,i)=>{let a=(i-20)*.056;return 'M'+coord(a,116)+'L'+coord(a,i%5?120:124)}).join(' '))
+function report(){
+ let reverse=dir!==orient(sel)
+ $('orientation').textContent=reverse?'מתח נכנס אל '+nameOf(root):'מתח יוצא מ'+nameOf(root)
+ let sum=0
+ local.forEach((edge,i)=>{
+ let {dr,iq,t}=measure(edge.d[reverse?1-orient(edge):orient(edge)]),v=tension(edge),tr=$('matrix').rows[i]
+ sum+=v;tr.classList.toggle('chosen',edge===sel)
+ ;[dr,iq,t,v].forEach((x,j)=>tr.cells[j+1].textContent=fmt(x))
+ tr.cells[4].style.color='hsl('+(266+94*v)+' 100% 77%)'
+ })
+ let {dr,iq,t}=measure(sel.d[dir]);amplitude=tension(sel)
+ document.querySelectorAll('#inputs output').forEach((b,i)=>b.value=sel.d[dir][i].toFixed(2))
+ $('calc').innerHTML='DR = (DR₁ + (X + Y)/2)/2 ≈ '+fmt(dr)+'<br>IQ = IQ₁ × IQ₂ ≈ '+fmt(iq)+'<br>τ = DR × (1 − IQ) ≈ '+fmt(t)
+ meter('amp',amplitude);meter('total',sum/local.length)
+ $('panel').style.setProperty('--tone',color(amplitude))
+ $('lo').textContent='−'+fmt(amplitude);$('hi').textContent='+'+fmt(amplitude)
+ let a=amplitude*1.12;$('span').setAttribute('d','M'+coord(-a)+'A126 126 0 0 0 '+coord(a));animateLab(0)
+}
+function animateLab(dt){
+ if(!still)phase+=dt*T/4*Number($('rate').value)
+ let x=amplitude*cos(phase)
+ $('arm').setAttribute('transform','rotate('+(-x*1.12*180/pi)+' 150 13)')
+ $('instant').textContent='xτ '+(x>=0?'+':'')+fmt(x)
+}
+let stars=Array.from({length:2800},()=>[rnd(),rnd(),rnd()])
+function texture(id){let img=new Image();img.src='zuga-cosmos/maps/'+id+'.webp';return img}
+let bg=texture('sky'),textures=Array.from({length:14},(_,i)=>texture(i))
+function planet(id){return textures[id<6?id:6+id%8]}
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,T);g.fill()}
+let prev=performance.now()
+function loop(now){let dt=Math.min(.05,(now-prev)/1000);prev=now;if($('panel').open){animateLab(dt);requestAnimationFrame(loop);return}if(!paused)time+=dt
+move((hold+(keys.KeyW||0)-(keys.KeyS||0))*dt*12)
+let side=((keys.KeyD||0)-(keys.KeyA||0))*dt*12;target.x+=side*cos(yaw);target.z-=side*sin(yaw);for(let i in cam)cam[i]=mix(cam[i],target[i],1-Math.exp(-dt*6))
+g.fillStyle='#030616';g.fillRect(0,0,w,h);if(bg.naturalWidth)g.drawImage(bg,-w*.12-w*.07*sin(yaw)-w*.02*sin(cam.x/20),-h*.11-h*.065*sin(pitch)-h*.02*sin(cam.y/20),w*1.24,h*1.22)
+for(let [x,y,b] of stars){g.fillStyle='rgba(194,221,255,'+(.14+.71*b*b)+')';g.fillRect(((x-yaw/T-cam.x*.0006*b)%1+1)%1*w,((y-pitch/pi-cam.y*.0006*b)%1+1)%1*h,.4+b*b*1.2,.4+b*b*1.2)}
+let cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch),pts=nodes.map((n,i)=>{let x=n.x-cam.x,y=n.y-cam.y,z=n.z-cam.z,d=x*sy+z*cy;return {x:x*cy-z*sy,y:y*cp-d*sp,z:d*cp+y*sp,n,i}})
+let project=p=>({x:w/2+p.x*F/p.z,y:h*.51+p.y*F/p.z})
+hits=[];balls=[];let active=new Set()
+for(let e of edges.slice().sort((a,b)=>(a==sel)-(b==sel))){active.add(e.a);active.add(e.b);let a=pts[e.a],b=pts[e.b];if(a.z<1&&b.z<1)continue
+function clip(p,q){let t=(1-p.z)/(q.z-p.z);return p.z>=1?p:{x:mix(p.x,q.x,t),y:mix(p.y,q.y,t),z:1}}
+let l=clip(a,b),r=clip(b,a),A=project(l),B=project(r),v=tension(e),col=color(v),width=(sel===e?2.7:e.ref?1.4:.75)+v*1.35
+hits.push([A,B,e]);g.strokeStyle=col;g.beginPath();g.moveTo(A.x,A.y);g.lineTo(B.x,B.y);let alpha=sel&&sel!=e?.24:e.ref?.97:e.bridge?.38:e.k==0?.61:.91
+for(let [size,f] of [[6,.065],[3,.13],[1,1]]){g.globalAlpha=alpha*f;g.lineWidth=width*size;g.stroke()}
+g.globalAlpha=alpha
+let len=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)),speed=(.65+v*6)/len
+for(let j of [0,1]){if(!j)e.phase=((e.phase??e.b*.32)+(paused?0:dt*speed))%1;let t=e.phase;if(j)t=1-t
+let p={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t)};if(p.z<1)continue
+let {x,y}=project(p),ang=Math.atan2(B.y-A.y,B.x-A.x)+(j?pi:0)
+g.save();g.translate(x,y);g.rotate(ang)
+let trail=12+v*21,grad=g.createLinearGradient(-trail,0,0,0);grad.addColorStop(0,'transparent');grad.addColorStop(.85,col);grad.addColorStop(1,'white')
+g.fillStyle=grad;g.beginPath();g.moveTo(-trail,0);g.lineTo(0,-width);g.lineTo(0,width);g.fill()
+g.shadowColor=col;g.shadowBlur=9;dot(0,0,width+1,col);dot(0,0,width*.77,'white');g.restore()}g.globalAlpha=1}
+for(let p of pts.sort((a,b)=>b.z-a.z)){if(!active.has(p.i)||p.z<1)continue;let {x,y}=project(p),n=p.n,k=n.k,r=clamp((k==2?1.94:k?1.01:.44)*F/p.z,k==2?15:k?9:4,95);if(x<-120||y<-110||x>w+120||y>h+100)continue
+if(p.i>=32)r*=.87
+balls.push({x,y,r,n});let col=k==2?'#ffae42':k?'#4abfff':p.i>=32?'#ffb78a':'#8ab6ff'
+let size=r*(k==2?3.7:2.3),s=g.createRadialGradient(x,y,r*.83,x,y,size)
+s.addColorStop(0,col+'b5');s.addColorStop(.22,col+'33');s.addColorStop(1,col+'00');dot(x,y,size,s)
+function ring(front){g.save();g.translate(x,y);g.rotate(-.36+.15*sin(p.i+time*.09));g.scale(1,.28)
+for(let j=0;j<24;j++){g.strokeStyle='rgba(196,216,240,'+(.22+.17*sin(j*3+p.i))+')';g.lineWidth=r*.025;g.beginPath();g.arc(0,0,r*(1.24+j*.023),front?0:pi,front?pi:T);g.stroke()}g.restore()}
+if(k==1)ring(false)
+if(planet(p.i).naturalWidth)g.drawImage(planet(p.i),x-r,y-r,r*2,r*2);else dot(x,y,r,col)
+if(k==1)ring(true)
+if(sel&&(p.i==sel.a||p.i==sel.b)){g.strokeStyle='white';g.lineWidth=1;g.beginPath();g.arc(x,y,r+4,0,T);g.stroke()}
+}
+let focus=b=>b.n===focusNode?6:sel&&(nodes[sel.a]===b.n||nodes[sel.b]===b.n)?5:b.n.k
+let picked=balls.find(b=>b.n===focusNode)
+$('explore').hidden=!picked||picked.x<0||picked.x>w||picked.y<0||picked.y>h
+if(picked){$('explore').style.left=clamp(picked.x,65,w-65)+'px';$('explore').style.top=clamp(picked.y+picked.r+35,6,h-51)+'px'}
+let boxes=[]
+for(let {x,y,r,n} of balls.slice().sort((a,b)=>focus(b)-focus(a)||b.r-a.r)){if(n!==focusNode&&!n.k&&r<(w<680?6:5)&&sel?.a!=nodes.indexOf(n)&&sel?.b!=nodes.indexOf(n))continue
+let fs=n.k?(w<600?13:16):12;g.font=(n.k?'bold ':'')+fs+'px Arial';g.textAlign='center';let m=g.measureText(n.name).width/2+5;y+=r+fs+5;if(x>0&&x<w)x=clamp(x,m,w-m);if(boxes.some(([a,b,d])=>Math.abs(a-x)<d+m&&Math.abs(y-b)<18))continue;boxes.push([x,y,m]);g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#04091ee6';g.strokeText(n.name,x,y);g.fillStyle=n.k?'white':nodes.indexOf(n)>=32?'#ffe6cb':'#c6d9ff';g.fillText(n.name,x,y)}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop)
+</script></html>

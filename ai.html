@@ -4,29 +4,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI ZUGA | GEN1</title>
 <link rel="stylesheet" href="gen.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
 <style>
 [hidden]{display:none!important}
-main{width:min(700px,92%);padding-bottom:28px}header{padding:clamp(26px,6vh,64px) 0 18px}
+main{width:min(900px,calc(100% - 32px));padding-bottom:28px}header{padding:clamp(26px,6vh,64px) 0 18px}
 h1{font:800 clamp(44px,9vw,68px)/1 Arial;letter-spacing:-.065em;margin:12px 0}
-header p{font-size:18px}svg{width:160px;display:block;margin:auto}
+header p{font-size:18px}header svg{width:160px;display:block;margin:auto}
 #status{text-align:center;font-size:15px;margin:12px auto 18px;color:#805021}
-form{padding:14px;background:#fffefa;border:1px solid #b2cdc4;box-shadow:0 10px 28px #143d400b;border-radius:24px}
-textarea{display:block;resize:vertical;width:100%;font:18px/1.5 Arial;color:inherit;background:none;border:0;padding:6px}
+#status:empty{display:none}
+form{margin:auto;max-width:740px}
+.composer{display:flex;align-items:flex-end;gap:6px;padding:6px;background:#fffefa;border:1px solid #a5c7bb;box-shadow:0 4px 16px #143d400b;border-radius:26px}
+.composer:focus-within{border-color:#148071;box-shadow:0 0 0 3px #14807120}
+textarea{flex:1;min-width:0;resize:none;font:17px/26px Arial;color:inherit;background:none;border:0;outline:none;padding:8px 10px;max-height:146px}
+#send{padding-inline:14px}
+form .row{padding:4px 10px;min-height:34px}
+#clear{padding:0 4px;font-size:14px}
+section,.notes{max-width:740px;margin-inline:auto}
 button:disabled{opacity:.5;cursor:default}small{font-weight:400;color:#466264}
 details{background:#fffefa;border-radius:17px;border:1px solid #143d4020;padding:14px 18px;margin:10px auto}
 summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
-#log p{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;color:#123537}
+#log p{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 16px;margin:20px 0 12px;color:#123537}
 #log .ask{background:#d9eee6;border-radius:18px;max-width:88%;width:fit-content}
-#log{max-height:55dvh;overflow:auto;scroll-margin-top:12px}
-#log .reply{padding:10px 14px 16px;overflow-wrap:anywhere;line-height:1.65}
+#log{padding-top:4px}
+#log .reply{padding:8px 0 20px;overflow-wrap:anywhere;font-size:clamp(17px,1.5vw,19px);line-height:1.8;scroll-margin-top:18px}
 #log .reply p{padding:0;margin:0 0 .85em}
 #log .reply strong,#log .reply li::marker{color:#105e53;font-weight:700}
 #log .reply :is(ol,ul){padding-inline-start:1.6em;margin:.4em 0 1em}
 #log .reply li+li{margin-top:.45em}
 #log .reply h3{font-size:1.15em;margin:.65em 0 .25em}
 #log .reply code{direction:ltr;unicode-bidi:isolate;background:#e6efe9;padding:2px 4px}
-@media(max-width:600px){#question{height:76px}form small{width:100%}}#log:not(:empty)~header{display:none}
-#clear{background:transparent;color:#166353}.notes{font-size:14px;text-align:center;margin:15px 0}
+#log .reply .math{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;white-space:nowrap;overflow-wrap:normal}
+#log .reply .display{display:block;text-align:center;padding:10px;background:#edf3ec;border-radius:12px;margin:12px 0}
+.math .katex-display{margin:0;width:max-content;min-width:100%}
+.math .katex{font-size:1.07em}
+#log hr{border:0;border-top:1px solid #143d4026;margin:1.4em 0}
+#log:not(:empty)~header{display:none}
+#clear{background:transparent;color:#166353}.notes{font-size:14px;text-align:center;margin:8px auto 20px}
 </style>
 <nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
 <main>
@@ -40,8 +54,9 @@ summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
 </header>
 <p id="status" role="status">השיחה עדיין לא פעילה. בינתיים אפשר לעיין בקאנון למטה.</p>
 <form>
-<textarea id="question" rows="3" dir="auto" aria-label="הודעה" placeholder="כתבו שאלה…" maxlength="1200" disabled></textarea>
-<div class="row"><button id="send" disabled>שליחה ←</button><button type="button" id="clear" hidden>שיחה חדשה</button><small>עד 10 שאלות ביום לרשת</small></div>
+<div class="composer"><textarea id="question" rows="1" dir="auto" aria-label="הודעה" placeholder="כתבו שאלה…" maxlength="1200" disabled></textarea>
+<button id="send" disabled>שליחה ←</button></div>
+<div class="row"><button type="button" id="clear" hidden>שיחה חדשה</button><small>עד 10 שאלות ביום לרשת</small></div>
 </form>
 <p class="notes">בשליחה, השאלה וההקשר האחרון מועברים ל-OpenAI. הימנעו מפרטים מזהים. תשובות הבינה עלולות לכלול טעויות.</p>
 <section aria-label="מהקאנון">
@@ -61,7 +76,35 @@ for(let i=0;i<18;i++){
 }
 const q=$('question'), log=$('log'), status=$('status'), send=$('send'), clear=$('clear')
 let history=[], ready=false, busy=false
+function resize(){
+ q.style.height='auto'
+ q.style.height=q.scrollHeight+'px'
+}
+q.oninput=resize
+window.addEventListener('resize',resize)
+function math(parent,tex,displayMode){
+ const span=document.createElement('span')
+ span.className=displayMode?'math display':'math'
+ span.dir='ltr'
+ span.textContent=tex
+ if(window.katex){
+  try{katex.render(tex,span,{displayMode,trust:false,maxSize:10,maxExpand:500})}
+  catch{span.textContent=tex}
+ }
+ parent.append(span)
+}
 function inline(parent,text){
+ const tokens=/\x60[^\x60]+\x60|\\\((.+?)\\\)|\$\$([^$]+)\$\$|(?<![\d\\])\$([^\s$](?:[^$]*?[^\s$])?)\$(?!\d)/g
+ let pos=0
+ for(const m of text.matchAll(tokens)){
+  emphasis(parent,text.slice(pos,m.index))
+  if(m[0].startsWith('\x60'))emphasis(parent,m[0])
+  else math(parent,m[1]??m[2]??m[3],!!m[2])
+  pos=m.index+m[0].length
+ }
+ emphasis(parent,text.slice(pos))
+}
+function emphasis(parent,text){
  const pattern=/\*\*([^*]+?)\*\*|__([^_]+?)__|\x60([^\x60]+)\x60/g
  let start=0
  for(const m of text.matchAll(pattern)){
@@ -74,9 +117,20 @@ function inline(parent,text){
  parent.append(text.slice(start))
 }
 function formatReply(el,body){
+ const displays=/\\\[([\s\S]*?)\\\]|\$\$([\s\S]*?)\$\$/g
+ let pos=0
+ for(const m of body.matchAll(displays)){
+  paragraphs(el,body.slice(pos,m.index))
+  math(el,(m[1]??m[2]).trim(),true)
+  pos=m.index+m[0].length
+ }
+ paragraphs(el,body.slice(pos))
+}
+function paragraphs(el,body){
  let block=null
  for(const line of body.trim().split(/\r?\n/)){
   if(!line.trim()){block=null;continue}
+  if(/^---+$/.test(line.trim())){el.append(document.createElement('hr'));block=null;continue}
   const item=line.match(/^\s*(?:(\d{1,4})[.)]|[-*•])\s+(.+)/)
   const heading=line.match(/^#{1,6}\s+(.+)/)
   const kind=item?(item[1]?'ol':'ul'):heading?'h3':'p'
@@ -96,16 +150,14 @@ function formatReply(el,body){
 }
 function add(body,cls){
  const el=document.createElement(cls==='ask'?'p':'div')
- el.className=cls;el.dir='auto'
+ el.className=cls;el.dir=cls==='ask'?'auto':'rtl'
  if(cls==='ask')el.textContent=body
  else formatReply(el,body)
  log.append(el)
  if(cls==='reply'){
   q.blur()
-  requestAnimationFrame(()=>{
-   log.scrollTop=el.getBoundingClientRect().top-log.getBoundingClientRect().top+log.scrollTop
-   if(log.getBoundingClientRect().top<0)log.scrollIntoView({block:'start'})
-  })
+  requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))
+
  }
 }
 function state(message,enabled){
@@ -119,14 +171,14 @@ async function checkServer(){
  }catch{}
 }
 checkServer()
-clear.onclick=()=>{history=[];log.replaceChildren();clear.hidden=true;q.value=''}
+clear.onclick=()=>{history=[];log.replaceChildren();clear.hidden=true;q.value='';resize()}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const input=q.value.trim()
  if(!ready||busy||!input)return
  busy=true;state('מכין תשובה…',false)
  try{
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,history}),signal:AbortSignal.timeout(65000)})
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,history}),signal:AbortSignal.timeout(100000)})
   if(!r.ok){
    if(r.status===503)return state('השירות אינו זמין כרגע. נסו לרענן את העמוד מאוחר יותר.',false)
    if(r.status===402)return state('מכסת השימוש באתר הסתיימה.',false)
@@ -135,7 +187,7 @@ document.querySelector('form').onsubmit=async e=>{
   }
   const {answer}=await r.json()
   if(!answer)throw Error()
-  add(input,'ask');add(answer,'reply');q.value=''
+  add(input,'ask');add(answer,'reply');q.value='';resize()
   history=[...history,input,answer].slice(-6)
   state('',true)
  }catch{state('לא התקבלה תשובה. הטקסט נשמר בתיבה לניסיון נוסף.',true)}
@@ -143,3 +195,4 @@ document.querySelector('form').onsubmit=async e=>{
 }
 </script>
 </html>
+

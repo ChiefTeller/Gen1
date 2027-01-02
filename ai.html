@@ -50,6 +50,7 @@ header a{color:inherit;text-decoration:none}
 #log hr{border:0;border-top:1px solid #354151;margin:1.4em 0}
 @media(max-width:560px){.eye{margin:3svh auto 1svh}#send{padding:8px 14px}}
 @media(max-height:620px){.eye{width:min(100%,48svh);margin:auto}h1{font-size:30px}}
+#memory{font-size:12px;line-height:1.5;color:#a4b2c2;text-align:center;margin:6px auto}
 </style>
 <main>
 <div id="log" role="log" aria-label="השיחה"></div>
@@ -62,6 +63,7 @@ header a{color:inherit;text-decoration:none}
 <div class="composer"><textarea id="question" rows="1" dir="auto" aria-label="הודעה" placeholder="כתבו שאלה…" aria-description="עד 10 שאלות ביום לרשת. השאלה וההקשר האחרון מועברים ל-OpenAI. הימנעו מפרטים מזהים." maxlength="1200" disabled></textarea>
 <button id="send" aria-label="שליחה" disabled>←</button></div>
 <div class="row"><button type="button" id="clear" hidden>שיחה חדשה</button></div>
+<p id="memory">השיחה נשמרת בדפדפן הזה עד ללחיצה על ״שיחה חדשה״. הקשר מהשיחה נשלח ל-OpenAI.</p>
 </form>
 </main>
 <script type="module">
@@ -141,13 +143,13 @@ function paragraphs(el,body){
   }
  }
 }
-function add(body,cls){
+function add(body,cls,restoring=false){
  const el=document.createElement(cls==='ask'?'p':'div')
  el.className=cls;el.dir=cls==='ask'?'auto':'rtl'
  if(cls==='ask')el.textContent=body
  else formatReply(el,body)
  log.append(el)
- if(cls==='reply'){
+ if(cls==='reply'&&!restoring){
   q.blur()
   requestAnimationFrame(()=>el.scrollIntoView({block:'start'}))
 
@@ -164,15 +166,79 @@ async function checkServer(){
  }catch{}
  state('השיחה אינה זמינה כרגע. נסו לרענן את העמוד.',false)
 }
+const memoryKey='gen1.zuga.chat.v1', memory=$('memory'), normalNote=memory.textContent
+const encoder=new TextEncoder()
+let revision=0
+function restore(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(memoryKey)||'[]')
+  if(!Array.isArray(saved)||saved.length%2||saved.some(s=>typeof s!=='string'))throw Error()
+  history=saved
+  log.replaceChildren()
+  history.forEach((s,i)=>add(s,i%2?'reply':'ask',true))
+  clear.hidden=!history.length
+  if(history.length)requestAnimationFrame(()=>log.lastElementChild?.scrollIntoView({block:'end'}))
+ }catch{memory.textContent='לא ניתן לשחזר את השיחה בדפדפן הזה.'}
+}
+function persist(){
+ try{
+  if(history.length)localStorage.setItem(memoryKey,JSON.stringify(history))
+  else localStorage.removeItem(memoryKey)
+  memory.textContent=normalNote
+ }catch{
+  memory.textContent=history.length?'השיחה לא נשמרה במלואה בדפדפן.':'המחיקה נכשלה. יש לנקות את נתוני האתר בדפדפן.'
+ }
+}
+// Extract the opening topic, recent questions, corrections and conclusions locally.
+function excerpt(s,n){
+ const text=s.replace(/\s+/g,' ').trim()
+ const chars=Array.from(text)
+ if(chars.length<=n)return text
+ const head=Math.floor(n*.55)
+ return chars.slice(0,head).join('')+' … '+chars.slice(head+3-n).join('')
+}
+function summarize(older){
+ const rows=[]
+ for(let i=0;i<older.length;i+=2){
+  const q=older[i], a=older[i+1].replace(/\nאם תרצה[\s\S]*$/,'')
+  const key=a.split(/\n+/).findLast(line=>/מסקנה|לסיכום|התיקון|הוחלט|הגדרה|במילים אחרות|conclusion/i.test(line)&&line.length>24)
+  const row='שאלה: '+excerpt(q,145)+'\nתשובה: '+excerpt(key||a,235)
+  rows.push({i,row,priority:i===0?2:/תיקון|תזכור|חשוב|החלטנו|מעתה|זכור|remember|correction/i.test(q)?1:0})
+ }
+ let left=3000
+ return rows.sort((a,b)=>b.priority-a.priority||b.i-a.i).filter(({row})=>{
+  if(row.length+2>left)return false
+  left-=row.length+2;return true
+ }).sort((a,b)=>a.i-b.i).map(x=>x.row).join('\n\n')
+}
+function requestBody(input){
+ // UTF-8 bytes bound text tokens conservatively. Leave room for input and framing.
+ let from=Math.max(0,history.length-20)
+ let recent=history.slice(from)
+ while(recent.length&&encoder.encode(JSON.stringify(recent)).length>40000){
+  from+=2;recent=history.slice(from)
+ }
+ let summary=summarize(history.slice(0,from))
+ while(encoder.encode(JSON.stringify([summary,recent])).length>49152){
+  summary=Array.from(summary).slice(0,-100).join('')
+ }
+ return JSON.stringify({input,history:recent,summary})
+}
+restore()
 checkServer()
-clear.onclick=()=>{history=[];log.replaceChildren();clear.hidden=true;q.value='';resize()}
+window.addEventListener('storage',e=>{
+ if(e.key!==memoryKey&&e.key!==null)return
+ revision++;restore()
+})
+clear.onclick=()=>{revision++;history=[];persist();log.replaceChildren();clear.hidden=true;q.value='';resize()}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault()
  const input=q.value.trim()
  if(!ready||busy||!input)return
+ const atStart=revision
  busy=true;state('מכין תשובה…',false)
  try{
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({input,history}),signal:AbortSignal.timeout(100000)})
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody(input),signal:AbortSignal.timeout(100000)})
   if(!r.ok){
    if(r.status===503)return state('השירות אינו זמין כרגע. נסו לרענן את העמוד מאוחר יותר.',false)
    if(r.status===402)return state('מכסת השימוש באתר הסתיימה.',false)
@@ -180,9 +246,10 @@ document.querySelector('form').onsubmit=async e=>{
    throw Error()
   }
   const {answer}=await r.json()
-  if(!answer)throw Error()
+  if(typeof answer!=='string'||!answer)throw Error()
+  if(atStart!==revision)return state('השיחה השתנתה בלשונית אחרת. ההודעה נשארה בתיבה.',true)
   add(input,'ask');add(answer,'reply');q.value='';resize()
-  history=[...history,input,answer].slice(-6)
+  history.push(input,answer);persist()
   state('',true)
  }catch{state('לא התקבלה תשובה. הטקסט נשמר בתיבה לניסיון נוסף.',true)}
  finally{busy=false;clear.disabled=false}

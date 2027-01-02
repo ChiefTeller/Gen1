@@ -2,54 +2,66 @@
 <html lang="he" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI ZUGA | GEN1</title>
-<link rel="stylesheet" href="gen.css">
+<title>ZUGA AI | GEN1</title>
+<meta name="theme-color" content="#03050a">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
 <style>
-[hidden]{display:none!important}
-main{width:min(900px,calc(100% - 32px));padding-bottom:28px}header{padding:clamp(26px,6vh,64px) 0 18px}
-h1{font:800 clamp(44px,9vw,68px)/1 Arial;letter-spacing:-.065em;margin:12px 0}
-header p{font-size:18px}header svg{width:160px;display:block;margin:auto}
-#status{text-align:center;font-size:15px;margin:12px auto 18px;color:#805021}
-#status:empty{display:none}
-form{margin:auto;max-width:740px}
-.composer{display:flex;align-items:flex-end;gap:6px;padding:6px;background:#fffefa;border:1px solid #a5c7bb;box-shadow:0 4px 16px #143d400b;border-radius:26px}
-.composer:focus-within{border-color:#148071;box-shadow:0 0 0 3px #14807120}
-textarea{flex:1;min-width:0;resize:none;font:17px/26px Arial;color:inherit;background:none;border:0;outline:none;padding:8px 10px;max-height:146px}
-#send{padding-inline:14px}
-form .row{padding:4px 10px;min-height:34px}
-#clear{padding:0 4px;font-size:14px}
-section,.notes{max-width:740px;margin-inline:auto}
-button:disabled{opacity:.5;cursor:default}small{font-weight:400;color:#466264}
-details{background:#fffefa;border-radius:17px;border:1px solid #143d4020;padding:14px 18px;margin:10px auto}
-summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
-#log p{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 16px;margin:20px 0 12px;color:#123537}
-#log .ask{background:#d9eee6;border-radius:18px;max-width:88%;width:fit-content}
-#log{padding-top:4px}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sea:#9be5dd;--gold:#efc58a}
+[hidden],#status:empty,#log:not(:empty)~header{display:none!important}
+body{margin:0;background:#03050a;color:#edf3f6;font:17px/1.65 Arial,sans-serif;min-height:100svh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 28% 30%,#0e607122,transparent 46%),radial-gradient(ellipse at 72% 31%,#a86c2518,transparent 44%)}
+nav,.row{display:flex;justify-content:space-between;align-items:center}
+nav{width:min(1160px,91%);height:66px;margin:auto;font-size:14px;color:#c2ced3}
+a{color:inherit;text-decoration:none}.logo{font:bold 20px Arial;letter-spacing:3px;color:var(--sea)}
+a:hover,summary:hover{color:var(--gold)}
+main{width:min(760px,92%);margin:auto;padding-bottom:48px}
+header{text-align:center}
+.eye{width:min(100%,70svh,660px);display:block;margin:0 auto;mask-image:radial-gradient(ellipse 51% 50%,black 68%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 51% 50%,black 68%,transparent 100%)}
+h1{margin:0;font:400 clamp(34px,5.4vw,54px)/1.15 Georgia,serif;letter-spacing:.17em;padding-left:.17em;color:#f7eee1}
+h1 span{color:var(--gold)}header p{margin:7px 0 17px;color:#d3dbe2;font-size:19px}
+button,textarea{font:inherit;color:inherit}button,summary{cursor:pointer}
+button{border:none}button:disabled{opacity:.55;cursor:default}
+.composer{display:flex;align-items:flex-end;gap:6px;border:1px solid transparent;border-radius:26px;padding:8px;background:linear-gradient(#0a111bf5,#0a1018fa) padding-box,linear-gradient(108deg,#65c4c4,#33404b 50%,#cc9b5d) border-box;box-shadow:-10px 3px 40px #24858e16,10px 3px 40px #cf984512}
+.composer:focus-within{box-shadow:0 0 22px #7df7ee26;border-color:#8cd9d1}
+textarea{flex:1;min-width:0;resize:none;line-height:26px;background:transparent;border:0;outline:none;padding:10px;max-height:146px}
+textarea::placeholder{color:#9dabb8}
+#send{border-radius:20px;padding:9px 18px;background:linear-gradient(110deg,#abe9e2,#79cfcf);color:#09191f;font-weight:bold;font-size:16px;min-height:46px}
+#send:enabled:hover{background:var(--gold)}
+#status{font-size:13px;color:var(--gold);text-align:center;margin:10px auto}
+#status.online{color:var(--sea)}#status.online:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:100%;box-shadow:0 0 10px currentColor;margin-inline-end:7px;vertical-align:middle}
+.row{padding:5px 12px;color:#a4b2c2;font-size:15px}
+#clear{background:transparent;color:var(--sea);padding:7px}
+.notes{font-size:13px;color:#9daab9;margin:8px auto 26px;text-align:center}
+details{border-top:1px solid #27303b;padding:13px 6px;color:#bacbd3;font-size:16px}
+summary{list-style:none;color:#dce6ed}summary::-webkit-details-marker{display:none}
+summary:after{content:'+';float:left;color:var(--gold);font-size:20px}details[open] summary:after{content:'−'}
+details p{margin:10px 0 0}details p[dir=ltr]{color:var(--sea);text-align:center}
+#log:not(:empty):before{content:"ZUGA AI";display:block;direction:ltr;color:var(--gold);font:20px Georgia;letter-spacing:.2em;text-align:center}
+#log p{white-space:pre-wrap;overflow-wrap:anywhere}
+#log .ask{background:#10272e;border:1px solid #25454a;border-radius:19px 4px 19px 19px;max-width:90%;width:fit-content;padding:10px 16px;margin:20px 0 12px}
 #log .reply{padding:8px 0 20px;overflow-wrap:anywhere;font-size:clamp(17px,1.5vw,19px);line-height:1.8;scroll-margin-top:18px}
-#log .reply p{padding:0;margin:0 0 .85em}
-#log .reply strong,#log .reply li::marker{color:#105e53;font-weight:700}
+#log .reply p{margin:0 0 .85em}
+#log .reply strong,#log .reply li::marker{color:var(--sea)}
 #log .reply :is(ol,ul){padding-inline-start:1.6em;margin:.4em 0 1em}
 #log .reply li+li{margin-top:.45em}
-#log .reply h3{font-size:1.15em;margin:.65em 0 .25em}
-#log .reply code{direction:ltr;unicode-bidi:isolate;background:#e6efe9;padding:2px 4px}
+#log .reply h3{color:var(--gold);font-size:1.15em;margin:.65em 0 .25em}
+#log .reply code{direction:ltr;unicode-bidi:isolate;background:#172534;padding:2px 4px}
 #log .reply .math{direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;white-space:nowrap;overflow-wrap:normal}
-#log .reply .display{display:block;text-align:center;padding:10px;background:#edf3ec;border-radius:12px;margin:12px 0}
+#log .reply .display{display:block;text-align:center;padding:10px;background:#101b29;border-radius:12px;margin:12px 0}
 .math .katex-display{margin:0;width:max-content;min-width:100%}
 .math .katex{font-size:1.07em}
-#log hr{border:0;border-top:1px solid #143d4026;margin:1.4em 0}
-#log:not(:empty)~header{display:none}
-#clear{background:transparent;color:#166353}.notes{font-size:14px;text-align:center;margin:8px auto 20px}
+#log hr{border:0;border-top:1px solid #354151;margin:1.4em 0}
+@media(max-width:560px){nav{height:54px}.eye{margin:3svh auto 1svh}header p{font-size:17px}#send{padding:8px 14px}}
+@media(max-height:620px){.eye{width:min(100%,48svh);margin:auto}nav{height:45px}header p{margin:2px 0}h1{font-size:30px}}
 </style>
 <nav><a href="index.html" class="logo" dir="ltr">GEN1</a><a href="index.html">חזרה לדף הבית ←</a></nav>
 <main>
 <div id="log" role="log" aria-label="השיחה"></div>
 <header>
-<svg viewBox="0 0 200 94" aria-hidden="true">
-<g fill="none" stroke-width="2.4" transform="translate(100 47)">
-<g id="rings"></g></g><circle cx="100" cy="47" r="5" fill="#133f43"/></svg>
-<h1 dir="ltr">AI ZUGA</h1>
+<img class="eye" src="zuga-eye.webp" width="1536" style="height:auto" fetchpriority="high" alt="עין העד בתוך שדות אור בטורקיז ובזהב">
+<h1 dir="ltr">ZUGA <span>AI</span></h1>
 <p>מה תרצו להבין דרך זוגא?</p>
 </header>
 <p id="status" role="status">השיחה עדיין לא פעילה. בינתיים אפשר לעיין בקאנון למטה.</p>
@@ -68,12 +80,6 @@ summary{cursor:pointer;font-weight:bold}details p{margin:12px 0 0}
 <script type="module">
 const endpoint = "https://gen1-zuga.nadavtlr.workers.dev/chat";
 const $=id=>document.getElementById(id)
-for(let i=0;i<18;i++){
- const oval=document.createElementNS("http://www.w3.org/2000/svg","ellipse")
- const side=i%2?1:-1
- for(const [key,value] of Object.entries({cx:side*42,cy:0,rx:43,ry:40-3*Math.floor(i/2),stroke:side>0?'#d97635':'#148071',transform:'rotate('+side*(Math.floor(i/2)-4)*3+' '+side*42+' 0)'}))oval.setAttribute(key,value)
- $('rings').append(oval)
-}
 const q=$('question'), log=$('log'), status=$('status'), send=$('send'), clear=$('clear')
 let history=[], ready=false, busy=false
 function resize(){
@@ -161,7 +167,7 @@ function add(body,cls){
  }
 }
 function state(message,enabled){
- status.textContent=message;ready=enabled;q.disabled=send.disabled=!enabled
+ status.classList.toggle('online',enabled&&!history.length&&message==='השיחה זמינה');status.textContent=message;ready=enabled;q.disabled=send.disabled=!enabled
  clear.hidden=!history.length;clear.disabled=busy
 }
 async function checkServer(){
